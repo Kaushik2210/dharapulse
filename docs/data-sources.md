@@ -57,6 +57,12 @@ any other layer raises an error until it is verified and added here.
   centres or edges. I follow MintPy (first x, max y as origin). Check against
   the [L2 GUNW product specification](https://nisar.asf.earthdatacloud.nasa.gov/NISAR-SAMPLE-DATA/DOCS/NISAR_D-102272_RevE_NASA_SDS_Product_Specification_L2_GUNW_Nov8_2024_w-sigs.pdf)
   on the first real granule. Worst case is a 40 m shift.
+- **Phase sign.** `process/pair.py` uses `PHASE_SIGN = -1` (ISCE3 habit:
+  phase grows with range, so positive LOS means toward the satellite). The
+  ASF user guide does not state it. Check the product spec, then confirm on a
+  real pair over a known subsidence area before any alert uses it.
+- **Centre frequency.** 1.2575 GHz is hard-coded. Read it from the granule
+  metadata once the dataset path is confirmed.
 - **Ionosphere uncertainty layer name.** The docs mention it; I have not
   confirmed its dataset name, so it is not read.
 - **Range reads over HTTPS.** `earthaccess.open` + h5py should transfer only
