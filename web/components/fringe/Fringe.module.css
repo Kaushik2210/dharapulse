@@ -1,0 +1,404 @@
+/* Fringe stage: tall scroll track with a sticky full-viewport picture. */
+.stage {
+  position: relative;
+  height: 280vh;
+}
+.stageStill {
+  position: relative;
+}
+
+.sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  min-height: 36rem;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: calc(var(--dp-topbar-h) + var(--dp-space-4)) var(--dp-space-6) var(--dp-space-6);
+  gap: var(--dp-space-4);
+}
+/* Opaque shade behind the copy column (keeps body text at AA), fading out before the field. */
+.sticky::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--dp-bg) 0%, var(--dp-bg) 44%, transparent 62%);
+}
+.stageStill .sticky {
+  position: relative;
+}
+/* Faint 12-column survey grid over the field. */
+.sticky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--dp-grid-line) 0 1px,
+    transparent 1px calc(100% / 12)
+  );
+}
+@media (pointer: fine) {
+  .sticky {
+    cursor: crosshair;
+  }
+}
+
+.canvas,
+.canvasFallback {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--dp-bg);
+}
+
+.syntheticTag,
+.copy,
+.controls {
+  position: relative;
+  z-index: 2;
+}
+
+.syntheticTag {
+  justify-self: end;
+  max-width: 34ch;
+  margin: 0;
+  padding: var(--dp-space-2) var(--dp-space-3);
+  border: 1px solid var(--dp-line-strong);
+  background: var(--dp-scrim);
+  color: var(--dp-ink);
+  font-family: var(--dp-font-mono);
+  font-size: var(--dp-text-xs);
+  line-height: 1.4;
+}
+
+.copy > * {
+  margin-block: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .copy > * {
+    animation: rise 900ms var(--dp-ease-out) both;
+  }
+  .copy > *:nth-child(2) {
+    animation-delay: 90ms;
+  }
+  .copy > *:nth-child(3) {
+    animation-delay: 180ms;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 -20% 0);
+  }
+}
+.copy {
+  align-self: center;
+  max-width: 46rem;
+  min-height: 0;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--dp-space-4) var(--dp-space-8);
+  padding: var(--dp-space-4);
+  background: var(--dp-scrim);
+}
+
+.pairMeta {
+  display: grid;
+  gap: var(--dp-space-1);
+  font-family: var(--dp-font-mono);
+  font-size: var(--dp-text-sm);
+}
+.pairLabel {
+  color: var(--dp-ink-muted);
+}
+.pairDates {
+  font-size: var(--dp-text-lg);
+  color: var(--dp-ink);
+}
+.pairTrack {
+  color: var(--dp-ink-muted);
+  font-size: var(--dp-text-xs);
+}
+
+.stepper {
+  display: flex;
+  gap: var(--dp-space-2);
+}
+.stepButton {
+  min-width: var(--dp-target-min);
+  min-height: var(--dp-target-min);
+  border: 1px solid var(--dp-line-strong);
+  background: transparent;
+  color: var(--dp-ink);
+  font-family: var(--dp-font-mono);
+  font-size: var(--dp-text-md);
+  cursor: pointer;
+  transition: background var(--dp-dur-fast) var(--dp-ease-out);
+}
+.stepButton:hover {
+  background: var(--dp-bg-raised);
+}
+.stepButton[aria-pressed="true"] {
+  background: var(--dp-ink);
+  color: var(--dp-bg);
+}
+
+/* Legend */
+.legend {
+  margin: 0;
+  min-width: 16rem;
+}
+.legendStrip {
+  height: 0.75rem;
+  border: 1px solid var(--dp-line-strong);
+}
+.legendEnds {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--dp-space-1);
+  font-family: var(--dp-font-mono);
+  font-size: var(--dp-text-xs);
+}
+.legendScale {
+  display: block;
+  margin-top: var(--dp-space-1);
+  color: var(--dp-ink-muted);
+  font-family: var(--dp-font-mono);
+  font-size: var(--dp-text-xs);
+}
+
+/* Probe: full-bleed survey crosshair plus readout */
+.probeLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.hairH,
+.hairV {
+  position: absolute;
+  background: var(--dp-hair);
+}
+.hairH {
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+.hairV {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+.coordX,
+.coordY {
+  position: absolute;
+  padding: 2px 6px;
+  background: var(--dp-bg);
+  color: var(--dp-ink-muted);
+  font-family: var(--dp-font-mono);
+  font-size: var(--dp-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.coordX {
+  top: calc(var(--dp-topbar-h) + 2px);
+  transform: translateX(-50%);
+}
+.coordY {
+  left: 0;
+  transform: translateY(-50%);
+}
+.probe {
+  position: absolute;
+  pointer-events: none;
+  padding: var(--dp-space-2) var(--dp-space-3);
+  background: var(--dp-bg);
+  border: 1px solid var(--dp-line-strong);
+  font-family: var(--dp-font-mono);
+  font-size: var(--dp-text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.probe dl {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+.probe dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--dp-space-4);
+}
+.probe dt {
+  color: var(--dp-ink-muted);
+}
+.probe dd {
+  margin: 0;
+}
+.probeNote {
+  display: block;
+  margin-top: var(--dp-space-1);
+  color: var(--dp-ink-muted);
+}
+
+/* Depth ruler: one tick per fringe */
+.ruler {
+  position: absolute;
+  z-index: 2;
+  right: calc(var(--dp-space-6) + 4.5rem);
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  justify-items: end;
+  gap: var(--dp-space-4);
+  font-family: var(--dp-font-mono);
+  font-size: var(--dp-text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--dp-ink-muted);
+}
+.rulerTitle {
+  padding: 2px 6px;
+  background: var(--dp-bg);
+}
+.rulerTrack {
+  position: relative;
+  width: 1px;
+  height: 34vh;
+  background: var(--dp-line-strong);
+}
+.rulerTick {
+  position: absolute;
+  right: 0;
+  width: 10px;
+  height: 1px;
+  background: var(--dp-ink-muted);
+}
+.rulerTick span {
+  position: absolute;
+  right: 16px;
+  top: -0.6em;
+  padding: 0 4px;
+  background: var(--dp-bg);
+}
+.rulerFill {
+  position: absolute;
+  top: 0;
+  left: -1px;
+  width: 3px;
+  background: var(--dp-ink);
+}
+.rulerMark {
+  position: absolute;
+  left: 10px;
+  transform: translateY(-50%);
+  padding: 2px 6px;
+  background: var(--dp-ink);
+  color: var(--dp-bg);
+  white-space: nowrap;
+}
+.syntheticTag {
+  margin-right: 0;
+}
+
+/* Table view */
+.tableToggle summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--dp-target-min);
+  padding: 0 var(--dp-space-4);
+  border: 1px solid var(--dp-line-strong);
+  cursor: pointer;
+  font-family: var(--dp-font-mono);
+  font-size: var(--dp-text-sm);
+}
+.table {
+  width: 100%;
+  margin-top: var(--dp-space-4);
+  border-collapse: collapse;
+  font-family: var(--dp-font-mono);
+  font-size: var(--dp-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.table caption {
+  caption-side: top;
+  text-align: left;
+  padding-bottom: var(--dp-space-3);
+  color: var(--dp-ink-muted);
+  font-family: var(--dp-font-body);
+}
+.table th,
+.table td {
+  padding: var(--dp-space-2) var(--dp-space-3);
+  border-bottom: 1px solid var(--dp-line);
+  text-align: left;
+}
+.table thead th {
+  color: var(--dp-ink-muted);
+  font-weight: 500;
+}
+
+/* Phones: the field gets its own band between the copy and the controls. */
+@media (max-width: 40rem) {
+  .sticky {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(12rem, 1fr) auto;
+    padding: calc(var(--dp-topbar-h) + var(--dp-space-3)) var(--dp-space-3) var(--dp-space-3);
+    gap: var(--dp-space-3);
+  }
+  .sticky::before,
+  .sticky::after,
+  .ruler,
+  .pairTrack,
+  .legendScale {
+    display: none;
+  }
+  .copy {
+    grid-row: 1;
+    align-self: start;
+  }
+  .canvas,
+  .canvasFallback {
+    position: relative;
+    grid-row: 2;
+    grid-column: 1;
+    inset: auto;
+    border: 1px solid var(--dp-line);
+  }
+  .syntheticTag {
+    grid-row: 2;
+    grid-column: 1;
+    align-self: start;
+    justify-self: stretch;
+    max-width: none;
+    margin: var(--dp-space-2);
+  }
+  .controls {
+    grid-row: 3;
+    padding: 0;
+    gap: var(--dp-space-3);
+    background: none;
+  }
+  .pairDates {
+    font-size: var(--dp-text-md);
+  }
+  .legend {
+    min-width: 0;
+    flex-basis: 100%;
+  }
+}
