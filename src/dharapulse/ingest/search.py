@@ -14,12 +14,20 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Any
 
-from dharapulse.ingest.archive import NOMINAL_PAIR_DAYS, clamp_to_validated
+from dharapulse.ingest.archive import (
+    NOMINAL_PAIR_DAYS,
+    VALIDATED_ARCHIVE_START,
+    clamp_to_validated,
+)
 
 #: Four timestamps in a GUNW scene name: reference start/stop, secondary start/stop.
 _STAMP = r"(\d{8}T\d{6})"
 _TIMES_RE = re.compile(rf"_{_STAMP}_{_STAMP}_{_STAMP}_{_STAMP}_")
 _TIME_FMT = "%Y%m%dT%H%M%S"
+#: Processing stream after "NISAR_L2_": PR = production, UR = urgent response.
+_STREAM_RE = re.compile(r"^NISAR_L2_([A-Z]{2})_GUNW_")
+#: Lower is preferred when the same pair exists in several streams.
+_STREAM_RANK = {"PR": 0, "UR": 1}
 
 SearchFn = Callable[..., Iterable[Any]]
 
@@ -46,6 +54,16 @@ class GunwGranule:
     @property
     def is_nominal_pair(self) -> bool:
         return self.temporal_baseline_days == NOMINAL_PAIR_DAYS
+
+    @property
+    def product_stream(self) -> str:
+        m = _STREAM_RE.match(self.scene_name)
+        return m.group(1) if m else "??"
+
+    @property
+    def pair_key(self) -> tuple[object, ...]:
+        """Identity of the interferometric pair, independent of processing stream."""
+        return (*self.track_key, self.reference_start, self.secondary_start)
 
     @property
     def track_key(self) -> tuple[int | None, int | None, str | None]:
@@ -101,6 +119,17 @@ def _sort_key(g: GunwGranule) -> tuple[object, ...]:
     return (g.track_key[0] or 0, g.track_key[1] or 0, g.reference_start)
 
 
+def prefer_production(granules: Iterable[GunwGranule]) -> list[GunwGranule]:
+    """Keep one granule per pair, preferring the production stream over urgent response."""
+    best: dict[tuple[object, ...], GunwGranule] = {}
+    for g in granules:
+        current = best.get(g.pair_key)
+        rank = _STREAM_RANK.get(g.product_stream, 9)
+        if current is None or rank < _STREAM_RANK.get(current.product_stream, 9):
+            best[g.pair_key] = g
+    return sorted(best.values(), key=_sort_key)
+
+
 def bbox_to_wkt(bbox: tuple[float, float, float, float]) -> str:
     """(min_lon, min_lat, max_lon, max_lat) to a closed WKT polygon."""
     w, s, e, n = bbox
@@ -146,4 +175,7 @@ def search_gunw(
         maxResults=max_results,
     )
     granules = [granule_from_properties(r.properties) for r in results]
-    return sorted(granules, key=_sort_key)
+    # ASF matches on acquisition overlap, so pairs whose reference date predates the
+    # validated archive still come back. Drop them rather than mix data quality.
+    validated = [g for g in granules if g.reference_start.date() >= VALIDATED_ARCHIVE_START]
+    return prefer_production(validated)
