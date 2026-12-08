@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Kaushik2210/dharapulse/corridors/_schema.json",
+  "title": "DharaPulse corridor",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "type", "buffer_m", "segment_length_m", "region_bbox"],
+  "oneOf": [
+    { "required": ["osm_query"] },
+    { "required": ["geometry_file"] }
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Must match the file name without .yaml"
+    },
+    "name": { "type": "string", "minLength": 3 },
+    "type": { "enum": ["rail", "metro", "highway", "dam"] },
+    "osm_query": {
+      "type": "string",
+      "minLength": 10,
+      "description": "Overpass QL body returning the corridor ways; {{bbox}} is replaced with region_bbox"
+    },
+    "geometry_file": {
+      "type": "string",
+      "pattern": "\\.(geojson|gpkg)$",
+      "description": "Path relative to the corridors/ folder"
+    },
+    "buffer_m": {
+      "type": "number",
+      "minimum": 80,
+      "maximum": 2000,
+      "description": "Half-width around the line. At least one GUNW pixel (80 m)."
+    },
+    "segment_length_m": {
+      "type": "number",
+      "minimum": 240,
+      "maximum": 10000,
+      "description": "Alert unit length. At least three GUNW pixels."
+    },
+    "region_bbox": {
+      "type": "array",
+      "description": "[min_lon, min_lat, max_lon, max_lat] in WGS84",
+      "items": { "type": "number" },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "notes": { "type": "string" },
+    "known_events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["date", "description", "source"],
+        "properties": {
+          "date": { "type": "string", "format": "date" },
+          "description": { "type": "string" },
+          "source": { "type": "string", "format": "uri" },
+          "location": {
+            "type": "array",
+            "items": { "type": "number" },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "[lon, lat]"
+          }
+        }
+      }
+    }
+  }
+}
