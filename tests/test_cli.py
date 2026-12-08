@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -48,3 +49,48 @@ def test_credentials_found_in_order(tmp_path: Path) -> None:
 def test_missing_credentials_explain_signup(tmp_path: Path) -> None:
     with pytest.raises(CredentialsMissing, match=r"urs\.earthdata\.nasa\.gov/users/new"):
         require_credentials(EnvOrNetrcCredentials({}, tmp_path))
+
+
+class _Result:
+    def __init__(self, day: date) -> None:
+        stamp = day.strftime("%Y%m%d")
+        self.properties = {
+            "sceneName": f"S1A_IW_SLC__1SDV_{stamp}T005000_{stamp}T005027_X",
+            "startTime": f"{day.isoformat()}T00:50:00Z",
+            "pathNumber": 63,
+            "flightDirection": "ASCENDING",
+            "frameNumber": 50,
+        }
+
+
+def _fake_s1_search(**_: Any) -> list[_Result]:
+    # A scene every 6 days, so every NISAR date has one within 3 days.
+    first = date(2026, 10, 15)
+    return [_Result(first + timedelta(days=6 * i)) for i in range(12)]
+
+
+def test_baseline_dry_run_lists_matched_s1_pairs(
+    recorded_search: Any, capsys: pytest.CaptureFixture[str]
+) -> None:
+    code = run(["baseline", *ARGS], search_fn=recorded_search, s1_search_fn=_fake_s1_search)
+    assert code == 0
+    out = capsys.readouterr().out
+    assert "Sentinel-1 pair(s) matched" in out
+    assert "dry-run" in out
+    assert "dp-bengaluru-metro-purple-line-p63-" in out
+
+
+def test_baseline_submit_without_credentials_exits_3(
+    recorded_search: Any, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def no_creds() -> Any:
+        raise CredentialsMissing()
+
+    code = run(
+        ["baseline", *ARGS, "--submit"],
+        search_fn=recorded_search,
+        s1_search_fn=_fake_s1_search,
+        hyp3_connect=no_creds,
+    )
+    assert code == 3
+    assert "urs.earthdata.nasa.gov" in capsys.readouterr().err
