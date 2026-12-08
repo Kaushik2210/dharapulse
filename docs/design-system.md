@@ -1,7 +1,11 @@
 # Design system
 
-Brutalist mission control. Dense, loud and layered, but every number must be
-readable and every effect must mean something.
+**The fringe is the ruler** ([ADR 0004](decisions/0004-fringe-is-the-ruler.md)).
+Interferogram fringes are the visual language, and each fringe is about
+11.9 cm of line-of-sight motion. Every banded surface is real or labelled
+synthetic phase with its scale shown. Chrome stays quiet; the measurement is
+the spectacle. The Phase 0 shell's hazard stripes, stickers and outlined
+numerals are being retired.
 
 ## Tokens
 
