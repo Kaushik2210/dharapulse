@@ -80,9 +80,9 @@ def match_pairs(
     # per track and day: the highest product id, which is the newer one.
     per_day: dict[tuple[tuple[int, str, int], date], S1Scene] = {}
     for s in scenes:
-        key = (s.track, s.start.date())
-        if key not in per_day or s.granule > per_day[key].granule:
-            per_day[key] = s
+        day_key = (s.track, s.start.date())
+        if day_key not in per_day or s.granule > per_day[day_key].granule:
+            per_day[day_key] = s
     by_track: dict[tuple[int, str, int], list[S1Scene]] = defaultdict(list)
     for s in per_day.values():
         by_track[s.track].append(s)
@@ -98,9 +98,9 @@ def match_pairs(
             if ref is None or sec is None or ref.start >= sec.start:
                 continue
             pair = S1Pair(ref, sec, ref_day, sec_day)
-            key = (ref.granule, sec.granule)
-            if key not in best or pair.max_offset_days < best[key].max_offset_days:
-                best[key] = pair
+            pair_key = (ref.granule, sec.granule)
+            if pair_key not in best or pair.max_offset_days < best[pair_key].max_offset_days:
+                best[pair_key] = pair
     return sorted(best.values(), key=lambda p: (p.reference.start, p.path))
 
 
