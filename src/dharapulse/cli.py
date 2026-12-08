@@ -1,4 +1,4 @@
-"""Command line entry point: ``dharapulse search|fetch --corridor <id>``."""
+"""Command line entry point: ``dharapulse search|fetch|baseline --corridor <id>``."""
 
 from __future__ import annotations
 
@@ -6,15 +6,16 @@ import argparse
 import json
 import os
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import asdict
 from datetime import date, timedelta
 from pathlib import Path
+from typing import Any
 
 from dharapulse.corridors.config import DEFAULT_DIR, CorridorError, load_corridor
 from dharapulse.ingest.auth import CredentialsMissing
 from dharapulse.ingest.layers import DEFAULT_RASTER_LAYERS
-from dharapulse.ingest.search import GunwGranule, SearchFn, search_gunw
+from dharapulse.ingest.search import GunwGranule, SearchFn, bbox_to_wkt, search_gunw
 
 
 def _date(value: str) -> date:
@@ -50,6 +51,19 @@ def build_parser() -> argparse.ArgumentParser:
         "--out", type=Path, default=Path(os.environ.get("DHARAPULSE_DATA_DIR", "data")) / "gunw"
     )
     f.add_argument("--dry-run", action="store_true", help="show what would be read, fetch nothing")
+
+    b = sub.add_parser(
+        "baseline", help="match Sentinel-1 pairs to the NISAR pairs and queue HyP3 InSAR jobs"
+    )
+    common(b)
+    b.add_argument(
+        "--tolerance", type=int, default=3, help="max days between S1 and NISAR dates (default 3)"
+    )
+    b.add_argument(
+        "--submit",
+        action="store_true",
+        help="really submit to HyP3 (spends credits); default is a dry run",
+    )
     return p
 
 
@@ -61,7 +75,58 @@ def _row(g: GunwGranule) -> str:
     )
 
 
-def run(argv: Sequence[str] | None = None, *, search_fn: SearchFn | None = None) -> int:
+def _baseline(
+    corridor_id: str,
+    region_bbox: tuple[float, float, float, float],
+    granules: Sequence[GunwGranule],
+    start: date,
+    end: date,
+    args: argparse.Namespace,
+    s1_search_fn: SearchFn | None,
+    hyp3_connect: Callable[[], Any] | None,
+) -> int:
+    from dharapulse.ingest.hyp3 import connect_hyp3, submit_baseline
+    from dharapulse.ingest.s1 import match_pairs, search_s1_slc
+
+    nisar = sorted(
+        {
+            (g.reference_start.date(), g.secondary_start.date())
+            for g in granules
+            if g.is_nominal_pair
+        }
+    )
+    pad = timedelta(days=args.tolerance)
+    scenes = search_s1_slc(bbox_to_wkt(region_bbox), start - pad, end + pad, search_fn=s1_search_fn)
+    pairs = match_pairs(nisar, scenes, max_offset_days=args.tolerance)
+    print(
+        f"{len(pairs)} Sentinel-1 pair(s) matched to {len(nisar)} NISAR pair date(s) "
+        f"from {len(scenes)} scene(s), tolerance {args.tolerance} d"
+    )
+    client: Any = None
+    if args.submit:
+        try:
+            client = (hyp3_connect or connect_hyp3)()
+        except CredentialsMissing as exc:
+            print(str(exc), file=sys.stderr)
+            return 3
+    for sub in submit_baseline(client, pairs, corridor_id, dry_run=not args.submit):
+        p = sub.pair
+        print(
+            f"  {sub.status:<9} {sub.name}  NISAR {p.nisar_reference} -> {p.nisar_secondary}  "
+            f"(max offset {p.max_offset_days} d)"
+        )
+    if not args.submit and pairs:
+        print("dry run: nothing submitted. Add --submit to queue these jobs on HyP3.")
+    return 0
+
+
+def run(
+    argv: Sequence[str] | None = None,
+    *,
+    search_fn: SearchFn | None = None,
+    s1_search_fn: SearchFn | None = None,
+    hyp3_connect: Callable[[], Any] | None = None,
+) -> int:
     args = build_parser().parse_args(argv)
     try:
         corridor = load_corridor(args.corridor, args.corridor_dir)
@@ -82,6 +147,18 @@ def run(argv: Sequence[str] | None = None, *, search_fn: SearchFn | None = None)
             for g in granules:
                 print("  " + _row(g))
         return 0
+
+    if args.command == "baseline":
+        return _baseline(
+            corridor.id,
+            corridor.region_bbox,
+            granules,
+            start,
+            end,
+            args,
+            s1_search_fn,
+            hyp3_connect,
+        )
 
     chosen = granules[-args.limit :] if args.limit else granules
     full = sum(g.h5_bytes or 0 for g in chosen)
