@@ -1,0 +1,85 @@
+/*
+ * DharaPulse design tokens. Every colour, size and timing used by the web
+ * app lives here. Components read these variables; they never hard-code.
+ * Contrast notes are against --dp-bg (#0a0a0b). See docs/design-system.md.
+ */
+:root {
+  /* Base */
+  --dp-bg: #0a0a0b;
+  --dp-bg-raised: #141416;
+  --dp-bg-sunken: #050506;
+  --dp-ink: #f2f2ec; /* 17.6:1 */
+  --dp-ink-muted: #a9a9a1; /* 8.4:1, body-safe */
+  --dp-ink-faint: #6e6e68; /* 3.9:1, large text and decoration only */
+  --dp-line: #2a2a2e;
+
+  /* Signal palette */
+  --dp-volt: #d4ff00; /* accent, 17.1:1 */
+  --dp-magenta: #ff2e88; /* alert, 5.7:1 */
+  --dp-cyan: #00e5ff; /* NISAR (L-band), 12.9:1 */
+  --dp-amber: #ffb000; /* Sentinel-1 (C-band), 10.8:1 */
+  --dp-on-accent: #0a0a0b; /* text on volt, cyan or amber fills */
+
+  /* Semantic aliases: components use these, not the raw palette */
+  --dp-accent: var(--dp-volt);
+  --dp-alert: var(--dp-magenta);
+  --dp-sensor-nisar: var(--dp-cyan);
+  --dp-sensor-s1: var(--dp-amber);
+  --dp-focus: var(--dp-volt);
+
+  /* Type families (variable fonts, self-hosted) */
+  --dp-font-display: "Anybody Variable", "Arial Narrow", sans-serif;
+  --dp-font-body: "Space Grotesk Variable", system-ui, sans-serif;
+  --dp-font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  /* Type scale (major third, fluid at the top end) */
+  --dp-text-xs: 0.8rem;
+  --dp-text-sm: 0.9rem;
+  --dp-text-md: 1rem;
+  --dp-text-lg: 1.25rem;
+  --dp-text-xl: 1.563rem;
+  --dp-text-2xl: clamp(1.95rem, 3vw, 2.44rem);
+  --dp-text-3xl: clamp(2.44rem, 6vw, 4.77rem);
+  --dp-text-mega: clamp(4rem, 17vw, 16rem);
+
+  /* Spacing scale (4px base) */
+  --dp-space-1: 0.25rem;
+  --dp-space-2: 0.5rem;
+  --dp-space-3: 0.75rem;
+  --dp-space-4: 1rem;
+  --dp-space-6: 1.5rem;
+  --dp-space-8: 2rem;
+  --dp-space-12: 3rem;
+  --dp-space-16: 4rem;
+  --dp-space-24: 6rem;
+
+  /* Structure */
+  --dp-border: 3px;
+  --dp-border-heavy: 6px;
+  --dp-radius-sticker: 999px;
+  --dp-target-min: 44px;
+
+  /* Motion. Nothing flashes faster than 3 Hz (period >= 334ms). */
+  --dp-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dp-dur-fast: 160ms;
+  --dp-dur-med: 400ms;
+  --dp-marquee-period: 38s;
+  --dp-fringe-period: 24s;
+  --dp-breathe-period: 9s;
+
+  /* Texture */
+  --dp-grain-opacity: 0.07;
+  --dp-scanline-opacity: 0.08;
+  --dp-hazard: repeating-linear-gradient(
+    -45deg,
+    var(--dp-volt) 0 14px,
+    var(--dp-bg) 14px 28px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dp-dur-fast: 0ms;
+    --dp-dur-med: 0ms;
+  }
+}
