@@ -76,11 +76,20 @@ def match_pairs(
     scenes: Iterable[S1Scene],
     max_offset_days: int = 3,
 ) -> list[S1Pair]:
-    by_track: dict[tuple[int, str, int], list[S1Scene]] = defaultdict(list)
+    # ASF can list the same acquisition twice (reprocessed products). Keep one
+    # per track and day: the highest product id, which is the newer one.
+    per_day: dict[tuple[tuple[int, str, int], date], S1Scene] = {}
     for s in scenes:
+        key = (s.track, s.start.date())
+        if key not in per_day or s.granule > per_day[key].granule:
+            per_day[key] = s
+    by_track: dict[tuple[int, str, int], list[S1Scene]] = defaultdict(list)
+    for s in per_day.values():
         by_track[s.track].append(s)
 
-    out: list[S1Pair] = []
+    # Several NISAR pairs can land on the same Sentinel-1 pair; keep the
+    # closest one so a job is never requested twice.
+    best: dict[tuple[str, str], S1Pair] = {}
     for ref_day, sec_day in nisar_pairs:
         for track in sorted(by_track):
             group = by_track[track]
@@ -88,8 +97,11 @@ def match_pairs(
             sec = _nearest(group, sec_day, max_offset_days)
             if ref is None or sec is None or ref.start >= sec.start:
                 continue
-            out.append(S1Pair(ref, sec, ref_day, sec_day))
-    return out
+            pair = S1Pair(ref, sec, ref_day, sec_day)
+            key = (ref.granule, sec.granule)
+            if key not in best or pair.max_offset_days < best[key].max_offset_days:
+                best[key] = pair
+    return sorted(best.values(), key=lambda p: (p.reference.start, p.path))
 
 
 def search_s1_slc(
