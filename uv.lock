@@ -606,6 +606,7 @@ dependencies = [
     { name = "earthaccess", version = "1.0.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "fastapi" },
     { name = "h5py" },
+    { name = "hyp3-sdk" },
     { name = "jsonschema" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
@@ -635,6 +636,7 @@ requires-dist = [
     { name = "earthaccess", specifier = ">=0.17.0" },
     { name = "fastapi", specifier = ">=0.165.2" },
     { name = "h5py", specifier = ">=3.16.0" },
+    { name = "hyp3-sdk", specifier = ">=7.7.8" },
     { name = "jsonschema", specifier = ">=4.26.0" },
     { name = "numpy", specifier = ">=2.4.6" },
     { name = "pyyaml", specifier = ">=6.0.4" },
@@ -903,6 +905,21 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/41/8c/bbe98f813722b4873818a8db3e15aa3e625b59278566905ac439725e8070/h5py-3.16.0-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:346df559a0f7dcb31cf8e44805319e2ab24b8957c45e7708ce503b2ec79ba725", size = 5300253, upload-time = "2026-03-06T13:49:02.033Z" },
     { url = "https://files.pythonhosted.org/packages/32/9e/87e6705b4d6890e7cecdf876e2a7d3e40654a2ae37482d79a6f1b87f7b92/h5py-3.16.0-cp314-cp314t-win_amd64.whl", hash = "sha256:4c6ab014ab704b4feaa719ae783b86522ed0bf1f82184704ed3c9e4e3228796e", size = 3381671, upload-time = "2026-03-06T13:49:04.351Z" },
     { url = "https://files.pythonhosted.org/packages/96/91/9fad90cfc5f9b2489c7c26ad897157bce82f0e9534a986a221b99760b23b/h5py-3.16.0-cp314-cp314t-win_arm64.whl", hash = "sha256:faca8fb4e4319c09d83337adc80b2ca7d5c5a343c2d6f1b6388f32cfecca13c1", size = 2740706, upload-time = "2026-03-06T13:49:06.347Z" },
+]
+
+[[package]]
+name = "hyp3-sdk"
+version = "7.7.8"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "python-dateutil" },
+    { name = "requests" },
+    { name = "tqdm" },
+    { name = "urllib3" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/4a/41/066851ec4f4d6fa72611983d30dc7b528d7382642ee215690acda5a54b6b/hyp3_sdk-7.7.8.tar.gz", hash = "sha256:ccf7f9f9123a12797e7b2f5c1393f97589b0f308f2f5c2845d2adcb2ad9b663c", size = 44202, upload-time = "2026-09-02T23:41:29.715Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/1f/11/a4fcb9f59c2a334d7ad4055c42cec44921e88f7aa912f736dc74887fb6bb/hyp3_sdk-7.7.8-py3-none-any.whl", hash = "sha256:697c24aa15d089850237abfea40f80fa54b00ef9f851d72813ca1804f235b42e", size = 16067, upload-time = "2026-09-02T23:41:28.637Z" },
 ]
 
 [[package]]

@@ -16,6 +16,7 @@ dependencies = [
     "earthaccess>=0.17.0",
     "fastapi>=0.165.2",
     "h5py>=3.16.0",
+    "hyp3-sdk>=7.7.8",
     "jsonschema>=4.26.0",
     "numpy>=2.4.6",
     "pyyaml>=6.0.4",
@@ -60,7 +61,7 @@ mypy_path = "src"
 packages = ["dharapulse"]
 
 [[tool.mypy.overrides]]
-module = ["asf_search.*", "earthaccess.*", "h5py.*", "rasterio.*", "rio_cogeo.*", "scipy.*"]
+module = ["asf_search.*", "earthaccess.*", "h5py.*", "hyp3_sdk.*", "rasterio.*", "rio_cogeo.*", "scipy.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
