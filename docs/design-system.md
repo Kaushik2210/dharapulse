@@ -1,0 +1,65 @@
+# Design system
+
+Brutalist mission control. Dense, loud and layered, but every number must be
+readable and every effect must mean something.
+
+## Tokens
+
+All values live in [`web/styles/tokens.css`](../web/styles/tokens.css).
+Components use the semantic aliases (`--dp-accent`, `--dp-alert`,
+`--dp-sensor-nisar`, `--dp-sensor-s1`), not the raw palette.
+
+| Token | Hex | Role | Contrast on `--dp-bg` |
+|---|---|---|---|
+| `--dp-bg` | `#0a0a0b` | base | — |
+| `--dp-ink` | `#f2f2ec` | primary text | 17.6:1 |
+| `--dp-ink-muted` | `#a9a9a1` | body copy | 8.4:1 |
+| `--dp-ink-faint` | `#6e6e68` | decoration, large text only | 3.9:1 |
+| `--dp-volt` | `#d4ff00` | accent, focus ring | 17.1:1 |
+| `--dp-magenta` | `#ff2e88` | alerts only | 5.7:1 |
+| `--dp-cyan` | `#00e5ff` | NISAR (L-band) | 12.9:1 |
+| `--dp-amber` | `#ffb000` | Sentinel-1 (C-band) | 10.8:1 |
+
+Magenta is reserved for alerts. Cyan always means NISAR, amber always means
+Sentinel-1, everywhere, including the PDF.
+
+Type: Anybody (display, width axis 50 to 150%), Space Grotesk (body),
+JetBrains Mono (data). All self-hosted variable fonts via `@fontsource-variable`.
+
+## Signature effects (build order)
+
+| # | Component | Phase | Status |
+|---|---|---|---|
+| 1 | `WarpTerrain` | 4 | not started (CSS `FringeTeaser` stands in) |
+| 2 | `FringeShader` | 4 | not started |
+| 3 | `AlertGlitch` | 4 | not started |
+| 4 | `CorridorRibbon` | 4 | not started |
+| 5 | `LiquidCursor` | 4 | not started |
+| 6 | `PointCloudRain` | 4 | not started |
+| 7 | `ScrollTimeline` | 4 | not started |
+| 8 | `GlitchType` + marquee | 4 | CSS `Marquee` done |
+| 9 | `SplitCompare` | 4 | not started |
+| 10 | `TerminalDrawer` | 4 | not started |
+
+## Rules
+
+- **Honest scale.** Any vertical exaggeration shows "displacement exaggerated
+  ×N" on screen. Illustrations are labelled as illustrations.
+- **No seizure risk.** Nothing flashes more than 3 times per second.
+  `AlertGlitch` is capped at one burst per 400 ms.
+- **Reduced motion.** `prefers-reduced-motion: reduce` stops marquees, drift,
+  tearing, glitch and heavy parallax, and shows calm static states.
+- **Everything reachable as HTML.** Each 3D view has a table-view toggle with
+  the same numbers.
+- **Targets.** Interactive elements are at least 44 × 44 px; focus is a 3 px
+  volt outline.
+- **Dark only** for now; see [ADR 0003](decisions/0003-dark-only-theme.md).
+
+## Performance budget (target: 60 fps on a mid laptop)
+
+- DPR capped at 1.5 (1.0 on the low tier).
+- Terrain: one low-poly plane, displacement from a texture in the vertex shader.
+- Instanced meshes for points and ribbons; no per-object draw calls.
+- Quality tier picked by a 1-second GPU micro-benchmark, with a manual toggle.
+- Mobile: lighter tier plus a MapLibre flat-map fallback.
+- JS for the shell page: under 120 kB gzipped before the 3D chunk loads.
