@@ -61,3 +61,36 @@ def test_search_returns_nothing_for_window_before_archive(recorded_search: Any) 
 def test_live_asf_search_finds_bengaluru_pairs() -> None:
     granules = search_gunw(BLR, date(2026, 11, 1), date(2026, 12, 8), max_results=3)
     assert granules, "expected at least one GUNW over Bengaluru since Nov 2026"
+
+
+def _props(name: str) -> dict[str, Any]:
+    return {"sceneName": name, "url": f"https://x/{name}.h5", "pathNumber": 77, "frameNumber": 82}
+
+
+PR = NAME
+UR = NAME.replace("_L2_PR_", "_L2_UR_")
+EARLY = NAME.replace(
+    "20261122T131920_20261122T131955_20261204T131921",
+    "20261013T131920_20261013T131955_20261025T131921",
+)
+
+
+def test_production_copy_wins_over_urgent_response(recorded_search: Any) -> None:
+    def fake(**_: Any) -> list[Any]:
+        from types import SimpleNamespace
+
+        return [SimpleNamespace(properties=_props(UR)), SimpleNamespace(properties=_props(PR))]
+
+    (only,) = search_gunw(BLR, date(2026, 11, 1), date(2026, 12, 8), search_fn=fake)
+    assert only.scene_name == PR
+    assert only.product_stream == "PR"
+
+
+def test_pairs_referenced_before_validated_archive_are_dropped() -> None:
+    def fake(**_: Any) -> list[Any]:
+        from types import SimpleNamespace
+
+        return [SimpleNamespace(properties=_props(EARLY)), SimpleNamespace(properties=_props(PR))]
+
+    granules = search_gunw(BLR, date(2026, 10, 21), date(2026, 12, 8), search_fn=fake)
+    assert [g.scene_name for g in granules] == [PR]
