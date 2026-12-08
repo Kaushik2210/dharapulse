@@ -34,16 +34,28 @@ JetBrains Mono (data). All self-hosted variable fonts via `@fontsource-variable`
 
 | # | Component | Phase | Status |
 |---|---|---|---|
-| 1 | `WarpTerrain` | 4 | not started (CSS `FringeTeaser` stands in) |
-| 2 | `FringeShader` | 4 | not started |
+| 1 | `WarpTerrain` | 4 | not started |
+| 2 | `FringeShader` | 4 | synthetic hero done (`components/fringe/`); real COG input pending |
 | 3 | `AlertGlitch` | 4 | not started |
 | 4 | `CorridorRibbon` | 4 | not started |
-| 5 | `LiquidCursor` | 4 | not started |
+| 5 | Survey crosshair probe | 4 | done on the synthetic field (replaces `LiquidCursor`) |
 | 6 | `PointCloudRain` | 4 | not started |
-| 7 | `ScrollTimeline` | 4 | not started |
-| 8 | `GlitchType` + marquee | 4 | CSS `Marquee` done |
+| 7 | `ScrollTimeline` | 4 | scroll scrub through three pair dates done; full timeline pending |
+| 8 | `GlitchType` + marquee | 4 | dropped: noise next to the fringe |
 | 9 | `SplitCompare` | 4 | not started |
 | 10 | `TerminalDrawer` | 4 | not started |
+
+## Page grammar (fringe pass)
+
+- Hero: full-bleed synthetic interferogram behind an opaque copy column. A
+  faint 12-column survey grid, a depth ruler ticked in fringes, and a
+  crosshair probe that reads LOS cm, fringes and wrapped phase.
+- Below: numbered editorial rows (index + sticky heading on the left, content
+  on the right, hairline between rows). Footer closes on 11.92 cm.
+- Phones: the field gets its own band between copy and controls; ruler and
+  grid are hidden.
+- Reduced motion: no scroll scrub and no entrance reveal; the pair buttons
+  step the field.
 
 ## Rules
 
@@ -51,7 +63,7 @@ JetBrains Mono (data). All self-hosted variable fonts via `@fontsource-variable`
   ×N" on screen. Illustrations are labelled as illustrations.
 - **No seizure risk.** Nothing flashes more than 3 times per second.
   `AlertGlitch` is capped at one burst per 400 ms.
-- **Reduced motion.** `prefers-reduced-motion: reduce` stops marquees, drift,
+- **Reduced motion.** `prefers-reduced-motion: reduce` stops scroll scrubbing, entrance reveals, drift,
   tearing, glitch and heavy parallax, and shows calm static states.
 - **Everything reachable as HTML.** Each 3D view has a table-view toggle with
   the same numbers.
