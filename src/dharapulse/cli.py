@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from dharapulse.corridors.config import DEFAULT_DIR, CorridorError, load_corridor
+from dharapulse.envfile import load_project_env
 from dharapulse.ingest.auth import CredentialsMissing
 from dharapulse.ingest.layers import DEFAULT_RASTER_LAYERS
 from dharapulse.ingest.search import GunwGranule, SearchFn, bbox_to_wkt, search_gunw
@@ -185,4 +186,5 @@ def run(
 
 
 def main() -> None:
+    load_project_env()
     raise SystemExit(run())
