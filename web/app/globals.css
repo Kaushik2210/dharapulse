@@ -1,0 +1,53 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+@theme inline {
+  --color-bg: var(--dp-bg);
+  --color-ink: var(--dp-ink);
+  --color-ink-muted: var(--dp-ink-muted);
+  --color-accent: var(--dp-accent);
+  --color-alert: var(--dp-alert);
+  --color-nisar: var(--dp-sensor-nisar);
+  --color-s1: var(--dp-sensor-s1);
+  --font-display: var(--dp-font-display);
+  --font-sans: var(--dp-font-body);
+  --font-mono: var(--dp-font-mono);
+}
+
+html {
+  color-scheme: dark;
+  background: var(--dp-bg);
+}
+
+body {
+  background: var(--dp-bg);
+  color: var(--dp-ink);
+  font-family: var(--dp-font-body);
+  font-size: var(--dp-text-md);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid var(--dp-focus);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--dp-volt);
+  color: var(--dp-on-accent);
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--dp-space-4);
+  top: -100px;
+  z-index: 100;
+  padding: var(--dp-space-3) var(--dp-space-4);
+  background: var(--dp-volt);
+  color: var(--dp-on-accent);
+  font-weight: 700;
+}
+.skip-link:focus {
+  top: var(--dp-space-4);
+}
