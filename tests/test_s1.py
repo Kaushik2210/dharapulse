@@ -77,3 +77,19 @@ def test_reference_and_secondary_must_differ_and_be_ordered() -> None:
 def test_frames_of_one_pass_are_not_mixed() -> None:
     scenes = [_scene("2026-10-30", frame=50), _scene("2026-11-11", frame=55)]
     assert match_pairs(NISAR[:1], scenes, max_offset_days=3) == []
+
+
+def test_duplicate_scenes_on_one_date_collapse_to_one() -> None:
+    a = _scene("2026-10-30")
+    b = S1Scene(a.granule.replace("ABCD", "EF01"), a.start, a.path, a.flight_direction, a.frame)
+    pairs = match_pairs(NISAR[:1], [a, b, _scene("2026-11-11")], max_offset_days=3)
+    assert len(pairs) == 1
+    assert pairs[0].reference.granule == b.granule  # later product id wins
+
+
+def test_two_nisar_pairs_mapping_to_one_s1_pair_keep_the_closest() -> None:
+    nisar = [(date(2026, 10, 25), date(2026, 11, 6)), (date(2026, 10, 29), date(2026, 11, 10))]
+    scenes = [_scene("2026-10-30"), _scene("2026-11-11")]
+    pairs = match_pairs(nisar, scenes, max_offset_days=6)
+    assert len(pairs) == 1
+    assert pairs[0].nisar_reference == date(2026, 10, 29)
