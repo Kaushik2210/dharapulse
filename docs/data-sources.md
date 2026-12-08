@@ -96,11 +96,38 @@ prints these steps if none is found. Secrets are never logged.
 
 ## Sentinel-1 baseline via ASF HyP3 (Phase 2)
 
-Planned, not yet coded. HyP3 uses the same Earthdata Login and spends
-monthly processing credits. The code will print a credit estimate and stop
-before submitting anything. To check: current credit costs per job type and
-the `hyp3_sdk` API (`HyP3.submit_insar_job` arguments). Note: `hyp3_sdk` is
-not on the approved dependency list yet.
+`dharapulse baseline --corridor <id>` (code in `ingest/s1.py`,
+`ingest/hyp3.py`, `hyp3_sdk` 7.7.8). It is a **dry run unless `--submit`**
+is given, because HyP3 jobs spend monthly processing credits.
+
+### Verified (live ASF search, 2026-12-08)
+
+- Over the Purple Line bbox, Sentinel-1 has **one track**: S1D, relative
+  orbit 165, descending, frame 549, every 12 days. Latest scene listed:
+  2026-11-14.
+- ASF can list the same acquisition twice (2026-11-02 appears with two
+  product ids). Scenes are collapsed per track and day, keeping the higher
+  product id.
+- With a 3-day tolerance one of the nine NISAR pair dates gets a Sentinel-1
+  partner; with 6 days, two. See [ADR 0005](decisions/0005-s1-baseline-matching.md).
+
+### How a baseline job is defined
+
+- Each NISAR pair date gets the nearest Sentinel-1 scene on one track within
+  the tolerance. Tracks and frames are never mixed.
+- When several NISAR pairs land on the same Sentinel-1 pair, only the closest
+  is kept.
+- Options are fixed (`INSAR_OPTIONS`): 20x4 looks (about 80 m, like GUNW),
+  displacement maps, look vectors, incidence map, water mask.
+- Job names are stable (`dp-<corridor>-p<path>-<ref>-<sec>`); a rerun finds
+  the existing job and does not submit again.
+
+### Not yet verified
+
+- Credit cost per job and the account's remaining credits (`HyP3.costs()`,
+  `check_credits()` need a login). The plan is to print both before any
+  `--submit` run.
+- Nothing has been submitted or downloaded yet.
 
 ## OpenStreetMap via Overpass (Phase 3)
 
