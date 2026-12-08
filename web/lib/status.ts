@@ -8,21 +8,8 @@ export const status = {
   corridors: 1,
   tracksOverBengaluru: 3,
   validatedPairs: 9,
-  pairDays: 12,
-  postingM: 80,
   alerts: 0,
 } as const;
-
-export const tickerItems = [
-  `${status.validatedPairs} validated NISAR pairs over the Purple Line`,
-  `${status.tracksOverBengaluru} tracks over Bengaluru`,
-  `${status.pairDays}-day repeat`,
-  `${status.postingM} m posting`,
-  "L-band · NASA-ISRO NISAR",
-  "Sentinel-1 baseline in Phase 2",
-  "Ionosphere not corrected yet",
-  `As of ${status.asOf}`,
-] as const;
 
 export const limitations = [
   "80 m pixels: this is corridor-scale monitoring, not single-pillar.",

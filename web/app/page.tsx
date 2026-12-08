@@ -1,71 +1,120 @@
-import { FringeTeaser } from "@/components/FringeTeaser";
-import { Marquee } from "@/components/Marquee";
-import { limitations, status, tickerItems } from "@/lib/status";
+import { FringeStage } from "@/components/fringe/FringeStage";
+import { PairTable } from "@/components/fringe/PairTable";
+import { CM_PER_FRINGE, WAVELENGTH_CM, paletteCssStops } from "@/lib/field";
+import { limitations, status } from "@/lib/status";
 import styles from "./page.module.css";
+
+const cmPerFringe = CM_PER_FRINGE.toFixed(1);
 
 export default function Home() {
   return (
     <>
-      <div className={styles.grain} aria-hidden="true" />
       <header className={styles.topbar}>
         <span className={styles.wordmark}>DharaPulse</span>
-        <span className={styles.sticker}>{status.phase}</span>
+        <span className={styles.phase}>{status.phase}</span>
       </header>
 
-      <Marquee label="Live corridor stats" items={tickerItems} tone="accent" />
-
-      <main id="main" className={styles.main}>
-        <section className={styles.hero} aria-labelledby="hero-title">
-          <p className={styles.kicker}>Ground-motion alerts · Indian corridors</p>
+      <main id="main">
+        <FringeStage>
+          <p className={styles.kicker}>Ground-motion alerts for Indian corridors</p>
           <h1 id="hero-title" className={styles.title}>
-            The ground <span className={styles.titleWarp}>moves.</span>
+            Every fringe is{" "}
+            <span className={styles.measure}>
+              {cmPerFringe} cm
+              <span
+                className={styles.measureBar}
+                style={{ background: `linear-gradient(90deg, ${paletteCssStops()})` }}
+                aria-hidden="true"
+              />
+            </span>{" "}
+            of moving ground.
           </h1>
           <p className={styles.lede}>
             DharaPulse watches rail, metro, highway and dam corridors with NASA-ISRO NISAR L-band
-            radar, checks every change against Sentinel-1, and raises an alert only when
-            consecutive 12-day pairs agree. Every alert carries its evidence.
+            radar, checks each change against Sentinel-1, and raises an alert only when
+            consecutive 12-day pairs agree. Scroll to watch motion build up. Hover to read it.
           </p>
-          <span className={styles.numeral} aria-hidden="true">
-            {status.postingM}M
-          </span>
-        </section>
+        </FringeStage>
 
-        <div className={styles.hazard} aria-hidden="true" />
+        <div className={styles.sections}>
+          <section className={styles.section} aria-labelledby="read-title">
+            <header className={styles.sectionHead}>
+              <span className={styles.index} aria-hidden="true">01</span>
+              <h2 id="read-title">How to read a fringe</h2>
+            </header>
+            <div className={styles.sectionBody}>
+            <ol className={styles.steps}>
+              <li>
+                <strong>One colour cycle is one fringe.</strong> NISAR&apos;s L-band wavelength is{" "}
+                {WAVELENGTH_CM.toFixed(2)} cm. The radar travels there and back, so one full cycle
+                means the ground moved {cmPerFringe} cm toward or away from the satellite.
+              </li>
+              <li>
+                <strong>Count the rings, not the colours.</strong> Tight rings mean steep motion
+                gradients. Wide flat colour means calm ground.
+              </li>
+              <li>
+                <strong>It is line-of-sight motion.</strong> The satellite looks sideways, so this is
+                motion along that slant, not straight down. Two viewing directions are needed to
+                split vertical from horizontal.
+              </li>
+            </ol>
+            <PairTable />
+            </div>
+          </section>
 
-        <section className={styles.grid} aria-label="Project status">
-          <FringeTeaser />
+          <section className={styles.section} aria-labelledby="status-title">
+            <header className={styles.sectionHead}>
+              <span className={styles.index} aria-hidden="true">02</span>
+              <h2 id="status-title">Where the project is</h2>
+            </header>
+            <div className={styles.sectionBody}>
+            <dl className={styles.stats}>
+              <div>
+                <dt>Corridors</dt>
+                <dd>{status.corridors}</dd>
+              </div>
+              <div>
+                <dt>Validated NISAR pairs</dt>
+                <dd>{status.validatedPairs}</dd>
+              </div>
+              <div>
+                <dt>Tracks over Bengaluru</dt>
+                <dd>{status.tracksOverBengaluru}</dd>
+              </div>
+              <div>
+                <dt>Alerts raised</dt>
+                <dd>{status.alerts}</dd>
+              </div>
+            </dl>
+            <p className={styles.note}>
+              Counts come from a real archive search on {status.asOf}. No real interferogram is on
+              this page yet.
+            </p>
+            </div>
+          </section>
 
-          <dl className={styles.stats}>
-            <div>
-              <dt>Corridors</dt>
-              <dd>{status.corridors}</dd>
+          <section className={styles.section} aria-labelledby="limits-title">
+            <header className={styles.sectionHead}>
+              <span className={styles.index} aria-hidden="true">03</span>
+              <h2 id="limits-title">What this can and cannot tell you</h2>
+            </header>
+            <div className={styles.sectionBody}>
+            <ol className={styles.limits}>
+              {limitations.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ol>
             </div>
-            <div>
-              <dt>Validated pairs</dt>
-              <dd>{status.validatedPairs}</dd>
-            </div>
-            <div>
-              <dt>Tracks</dt>
-              <dd>{status.tracksOverBengaluru}</dd>
-            </div>
-            <div className={styles.alertStat}>
-              <dt>Active alerts</dt>
-              <dd>{status.alerts}</dd>
-            </div>
-          </dl>
-        </section>
-
-        <section className={styles.limits} aria-labelledby="limits-title">
-          <h2 id="limits-title">What this can and cannot tell you</h2>
-          <ol>
-            {limitations.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ol>
-        </section>
+          </section>
+        </div>
       </main>
 
       <footer className={styles.footer}>
+        <p className={styles.footerFigure} aria-hidden="true">
+          {CM_PER_FRINGE.toFixed(2)}
+          <span>cm</span>
+        </p>
         <span>Apache-2.0 · open data from NASA, ISRO, ESA and OpenStreetMap contributors</span>
         <span>Figures as of {status.asOf}</span>
       </footer>
