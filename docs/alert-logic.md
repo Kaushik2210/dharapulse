@@ -1,0 +1,38 @@
+# Alert logic
+
+> Status: **draft intent**, not implemented. Thresholds are placeholders
+> until Phase 3 backtests against `known_events`. This page will hold the
+> exact rule once `alerts/gate.py` exists.
+
+## Wording
+
+An alert says **"anomalous displacement detected, needs expert review"**.
+It never says "ground failure", "unsafe" or anything that implies a
+structural judgement. DharaPulse measures the ground surface at corridor
+scale; it does not assess structures.
+
+## Shape of the rule
+
+For each corridor segment and each 12-day pair on one track:
+
+1. Convert unwrapped phase to line-of-sight displacement.
+2. Keep pixels with coherence above a floor and in the main connected component.
+3. Reference to a stable area outside the corridor buffer.
+4. Take a robust segment statistic (median, plus a spread measure).
+5. Flag the pair if the statistic exceeds a threshold *and* its uncertainty band.
+
+The **consistency gate**: a segment alerts only when at least *k* consecutive
+pairs on the same track are flagged with the same sign. One noisy pair never
+alerts on its own.
+
+## Evidence (required)
+
+Every alert stores: granule ids, processing stream and PGE version, the
+thresholds used, the code version (git hash), and the COG paths. An alert
+without all of these is a bug.
+
+## Known weaknesses to be shown, not hidden
+
+- Ionosphere is not corrected by default (L-band is sensitive to it).
+- Short time series until the backlog fills in.
+- 80 m pixels mix structures and ground.
