@@ -1,0 +1,22 @@
+id: konkan-railway-chiplun-ratnagiri
+name: Konkan Railway (Chiplun to Ratnagiri)
+type: rail
+# Tags checked against live OSM on 2026-12-09: relation 337228 is
+# route=railway, name=Konkan Railway, ref=KR, operator=Ministry of Railways.
+# It is a loose set of about 730 ways (roles "", "forward", "line"), not an
+# ordered chain, so the query takes the running-line ways inside the section
+# and the geometry command joins them end to end. Sidings and yards are
+# dropped with [!"service"]. Any branch or break is an error, not a guess.
+osm_query: |
+  relation(337228);
+  way(r)({{bbox}})["railway"="rail"][!"service"];
+buffer_m: 200
+segment_length_m: 500
+region_bbox: [73.20, 16.95, 73.65, 17.60]
+notes: >
+  Western Ghats foothills: cuttings, embankments, bridges and many tunnels,
+  with dense vegetation and monsoon rainfall. Vegetation is where L-band
+  should keep coherence that C-band loses, which is the reason this corridor
+  is here. Tunnels have no ground signal above them to read. No known
+  events are listed yet: I have not found a source I can cite for this
+  section, and will not add one without it.
