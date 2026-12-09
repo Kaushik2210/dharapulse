@@ -91,3 +91,13 @@ One YAML file per corridor in [`corridors/`](corridors/), validated against
 
 Apache-2.0. Data: NASA/JPL and ISRO (NISAR), ESA Copernicus (Sentinel-1),
 © OpenStreetMap contributors (ODbL).
+
+## API
+
+Read-only, served from the committed corridors and the last `analyze` output:
+
+```
+uv run uvicorn dharapulse.api.app:create_app --factory
+```
+
+`GET /corridors`, `/corridors/{id}`, `/corridors/{id}/geometry`, `/corridors/{id}/alerts`. Alert responses always carry the wording "anomalous displacement detected, needs expert review".
