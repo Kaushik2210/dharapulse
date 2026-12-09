@@ -136,3 +136,22 @@ def test_geometry_writes_geojson_without_searching_nisar(
     doc = json.loads(out.read_text(encoding="utf-8"))
     assert doc["features"][0]["properties"]["osm_relation"] == 5
     assert "1.1 km, 1 stop(s)" in capsys.readouterr().out
+
+
+def _fake_overpass_ways(_url: str, _query: str) -> bytes:
+    ways = [
+        {"type": "way", "geometry": [{"lon": 77.51, "lat": 12.95}, {"lon": 77.52, "lat": 12.95}]},
+        {"type": "way", "geometry": [{"lon": 77.50, "lat": 12.95}, {"lon": 77.51, "lat": 12.95}]},
+    ]
+    return json.dumps({"elements": ways}).encode()
+
+
+def test_geometry_accepts_loose_ways_for_long_railways(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = tmp_path / "line.geojson"
+    argv = ["geometry", "--corridor", "bengaluru-metro-purple-line", "--out", str(out)]
+    assert run(argv, osm_post_fn=_fake_overpass_ways) == 0
+    doc = json.loads(out.read_text(encoding="utf-8"))
+    assert len(doc["features"]) == 1
+    assert "2 way(s)" in capsys.readouterr().out
