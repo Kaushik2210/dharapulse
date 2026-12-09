@@ -17,7 +17,7 @@ build/
 _netrc
 
 # Data products (large, reproducible)
-data/
+/data/
 *.h5
 
 # Node / Next.js
