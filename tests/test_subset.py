@@ -48,6 +48,8 @@ def test_subset_writes_one_cog_per_layer_with_provenance(
         assert tags["granule_id"] == "TEST_GRANULE"
         assert tags["hdf5_path"].endswith("/HH/unwrappedPhase")
         assert "dharapulse_version" in tags
+        assert tags["product_version"] == "1.0.20"
+        assert tags["product_specification_version"] == "1.6.0"
         data = src.read(1)
         # Values encode the source index: col + 100 * row.
         assert data[0, 0] == result.window.col0 + 100 * result.window.row0

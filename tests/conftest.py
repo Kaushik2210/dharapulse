@@ -68,4 +68,6 @@ def synthetic_gunw(tmp_path: Path) -> Path:
         h5[layer_path("connectedComponents", "HH")] = np.ones((ny, nx), "u2")
         h5[layer_path("ionospherePhaseScreen", "HH")] = np.zeros((ny, nx), "f4")
         h5[mask_path()] = np.zeros((ny, nx), "u1")
+        h5["/science/LSAR/identification/productVersion"] = np.bytes_(b"1.0.20")
+        h5["/science/LSAR/identification/productSpecificationVersion"] = np.bytes_(b"1.6.0")
     return path
