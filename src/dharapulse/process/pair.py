@@ -17,9 +17,11 @@ WAVELENGTH_CM = SPEED_OF_LIGHT_M_S / L_BAND_CENTER_HZ * 100.0
 CM_PER_FRINGE = WAVELENGTH_CM / 2.0
 
 # d_los = PHASE_SIGN * wavelength / (4 pi) * phase, with positive d meaning
-# motion toward the satellite. -1 assumes the ISCE3 convention (phase grows
-# with range). UNVERIFIED against the GUNW product spec (JPL D-102272); see
-# docs/data-sources.md. Every caller can pass `sign` explicitly.
+# motion toward the satellite. Checked in the ISCE3 source that makes NISAR
+# products (signal/Crossmul.cpp): the interferogram is reference * conj(secondary)
+# and flattening removes exp(-j 4 pi dr / wavelength), dr = secondary minus
+# reference range, so phase grows with range and the sign is -1. The product
+# spec does not state it. Not yet checked against known ground motion.
 PHASE_SIGN = -1.0
 
 FloatArray = NDArray[np.floating]
