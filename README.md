@@ -33,6 +33,7 @@ Working today:
 - `dharapulse search --corridor <id>` lists validated NISAR GUNW pairs over a corridor (live ASF catalogue, no login).
 - `dharapulse fetch --corridor <id>` subsets the needed layers of remote granules into tagged COGs (needs Earthdata Login; tested on synthetic files, **not yet on a real granule**).
 - `dharapulse geometry --corridor <id>` saves the corridor centreline and stops from OpenStreetMap as GeoJSON (ODbL, attribution kept in the file).
+- `dharapulse analyze --corridor <id> --track <path>` runs the consistency gate on the fetched pairs of one track and writes alerts with their evidence (granule ids, stream, product version, thresholds, code version, COG paths) as JSON.
 - `dharapulse baseline --corridor <id>` matches Sentinel-1 pairs to the NISAR pair dates and, with `--submit`, queues HyP3 InSAR jobs (dry run by default; submitting needs Earthdata Login and spends HyP3 credits).
 - One corridor: Bengaluru Namma Metro Purple Line.
 - Web shell with the design tokens.

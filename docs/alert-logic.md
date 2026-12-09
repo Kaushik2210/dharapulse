@@ -1,10 +1,10 @@
 # Alert logic
 
-> Status: steps 1 to 4 exist as pure functions (`process/pair.py`,
-> `process/segments.py`), tested on synthetic arrays only. Step 5 and the gate
-> are not implemented. Thresholds are placeholders until Phase 3 backtests
-> against `known_events`. This page will hold the exact rule once
-> `alerts/gate.py` exists.
+> Status: steps 1 to 5 and the gate exist (`process/pair.py`,
+> `process/segments.py`, `process/series.py`, `alerts/gate.py`), tested on
+> synthetic arrays only. `dharapulse analyze` runs them on fetched pairs and
+> writes the evidence. Thresholds are placeholders until Phase 3 backtests
+> against `known_events`; it has not yet been run on real pairs.
 
 ## Wording
 
@@ -23,6 +23,13 @@ For each corridor segment and each 12-day pair on one track:
 4. Take a robust segment statistic: median and MAD of valid pixels within
    `buffer_m` of the centreline, per `segment_length_m` along the track.
 5. Flag the pair if the statistic exceeds a threshold *and* its uncertainty band.
+
+As implemented in `alerts/gate.py`, per pair: the segment's median step minus
+the scene-wide median of segment steps (so a uniform shift or tilt-free offset
+is not an anomaly) is flagged when it exceeds both `max(abs_floor_cm, z * robust
+sigma of that spread)` and `band_k` standard errors of the segment's own median
+(`1.4826 * MAD / sqrt(n)`). Defaults: floor 1.0 cm, z 4, band_k 2. A pair with
+too few valid pixels in a segment is NaN and breaks any run.
 
 The **consistency gate**: a segment alerts only when at least *k* consecutive
 pairs on the same track are flagged with the same sign. One noisy pair never
