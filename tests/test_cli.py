@@ -104,3 +104,35 @@ def test_baseline_submit_without_credentials_exits_3(
     )
     assert code == 3
     assert "urs.earthdata.nasa.gov" in capsys.readouterr().err
+
+
+def _fake_overpass(_url: str, query: str) -> bytes:
+    assert "out geom" in query
+    rel = {
+        "type": "relation",
+        "id": 5,
+        "tags": {"from": "A", "to": "B"},
+        "members": [
+            {"type": "node", "role": "stop", "lon": 77.50, "lat": 12.95, "tags": {"name": "A"}},
+            {
+                "type": "way",
+                "role": "",
+                "geometry": [{"lon": 77.50, "lat": 12.95}, {"lon": 77.51, "lat": 12.95}],
+            },
+        ],
+    }
+    return json.dumps({"elements": [rel]}).encode()
+
+
+def test_geometry_writes_geojson_without_searching_nisar(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def no_search(**_: Any) -> Any:
+        raise AssertionError("geometry must not search NISAR")
+
+    out = tmp_path / "line.geojson"
+    argv = ["geometry", "--corridor", "bengaluru-metro-purple-line", "--out", str(out)]
+    assert run(argv, search_fn=no_search, osm_post_fn=_fake_overpass) == 0
+    doc = json.loads(out.read_text(encoding="utf-8"))
+    assert doc["features"][0]["properties"]["osm_relation"] == 5
+    assert "1.1 km, 1 stop(s)" in capsys.readouterr().out
