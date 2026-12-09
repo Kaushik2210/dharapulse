@@ -1,4 +1,4 @@
-"""Command line entry point: ``dharapulse search|fetch|baseline --corridor <id>``."""
+"""Command line entry point: ``dharapulse search|fetch|baseline|geometry --corridor <id>``."""
 
 from __future__ import annotations
 
@@ -13,6 +13,14 @@ from pathlib import Path
 from typing import Any
 
 from dharapulse.corridors.config import DEFAULT_DIR, CorridorError, load_corridor
+from dharapulse.corridors.osm import (
+    PostFn,
+    RouteGeometryError,
+    line_length_m,
+    pick_route,
+    query_overpass,
+    to_geojson,
+)
 from dharapulse.envfile import load_project_env
 from dharapulse.ingest.auth import CredentialsMissing
 from dharapulse.ingest.layers import DEFAULT_RASTER_LAYERS
@@ -68,7 +76,30 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="really submit to HyP3 (spends credits); default is a dry run",
     )
+    g = sub.add_parser("geometry", help="save the corridor centreline from OpenStreetMap")
+    g.add_argument("--corridor", required=True)
+    g.add_argument(
+        "--corridor-dir",
+        type=Path,
+        default=Path(os.environ.get("DHARAPULSE_CORRIDOR_DIR", DEFAULT_DIR)),
+    )
+    g.add_argument("--out", type=Path, help="default: corridors/<id>.geojson")
     return p
+
+
+def _geometry(corridor: Any, out: Path, osm_post_fn: PostFn | None) -> int:
+    doc = query_overpass(corridor.overpass_body(), post_fn=osm_post_fn)
+    try:
+        rel = pick_route(doc)
+        gj = to_geojson(rel, corridor.id)
+    except RouteGeometryError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 4
+    out.write_text(json.dumps(gj, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    line = gj["features"][0]["geometry"]["coordinates"]
+    km = line_length_m([(x, y) for x, y in line]) / 1000
+    print(f"OSM relation {rel['id']}: {km:.1f} km, {len(gj['features']) - 1} stop(s) -> {out}")
+    return 0
 
 
 def _row(g: GunwGranule) -> str:
@@ -130,6 +161,7 @@ def run(
     search_fn: SearchFn | None = None,
     s1_search_fn: SearchFn | None = None,
     hyp3_connect: Callable[[], Any] | None = None,
+    osm_post_fn: PostFn | None = None,
 ) -> int:
     args = build_parser().parse_args(argv)
     try:
@@ -137,6 +169,9 @@ def run(
     except CorridorError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
+    if args.command == "geometry":
+        out = args.out or args.corridor_dir / f"{corridor.id}.geojson"
+        return _geometry(corridor, out, osm_post_fn)
     end = args.end or date.today()
     start = args.start or end - timedelta(days=60)
     granules = search_gunw(
