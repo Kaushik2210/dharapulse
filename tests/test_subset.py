@@ -52,3 +52,23 @@ def test_subset_writes_one_cog_per_layer_with_provenance(
         # Values encode the source index: col + 100 * row.
         assert data[0, 0] == result.window.col0 + 100 * result.window.row0
         assert src.overviews(1) is not None
+
+
+def test_cog_corner_is_half_a_pixel_outside_the_first_centre(
+    synthetic_gunw: Path, tmp_path: Path
+) -> None:
+    # GUNW xCoordinates/yCoordinates are pixel centres (JPL D-102272, CF dimension
+    # scales). The COG transform must put the top-left corner 40 m west and north.
+    w, s, e, n = transform_bounds("EPSG:32643", "EPSG:4326", 760_800, 1_441_800, 761_600, 1_442_600)
+    result = subset_gunw(synthetic_gunw, (w, s, e, n), tmp_path / "out", "TEST_GRANULE")
+    import h5py
+
+    from dharapulse.ingest.layers import layer_path
+
+    with h5py.File(synthetic_gunw, "r") as h5:
+        x_centre = float(h5[layer_path("xCoordinates", "HH")][result.window.col0])
+        y_centre = float(h5[layer_path("yCoordinates", "HH")][result.window.row0])
+    with rasterio.open(result.files["unwrappedPhase"]) as src:
+        assert src.transform.c == x_centre - 40.0
+        assert src.transform.f == y_centre + 40.0
+        assert src.xy(0, 0) == (x_centre, y_centre)
