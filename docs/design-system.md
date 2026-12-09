@@ -37,7 +37,7 @@ JetBrains Mono (data). All self-hosted variable fonts via `@fontsource-variable`
 | 1 | `WarpTerrain` | 4 | not started |
 | 2 | `FringeShader` | 4 | synthetic hero done (`components/fringe/`); real COG input pending |
 | 3 | `AlertGlitch` | 4 | not started |
-| 4 | `CorridorRibbon` | 4 | not started |
+| 4 | `CorridorRibbon` | 4 | first version done: real segment results as curtains, both corridors, table view; corridor map terrain still to come |
 | 5 | Survey crosshair probe | 4 | done on the synthetic field (replaces `LiquidCursor`) |
 | 6 | `PointCloudRain` | 4 | not started |
 | 7 | `ScrollTimeline` | 4 | scroll scrub through three pair dates done; full timeline pending |
