@@ -152,6 +152,15 @@ joins its ways into one line (any join gap over 50 m is an error) and writes
 `corridors/<id>.geojson` with the stops and the attribution. Fetched
 2026-12-09: 53 ways, 43.5 km, 37 stops. Segment 1 starts at Whitefield.
 
+Konkan Railway (`konkan-railway-chiplun-ratnagiri`) is different: relation
+337228 is the whole 700 km line as about 730 loose ways, so the query takes the
+running-line ways in the section (`railway=rail`, no `service` tag) and the
+command joins them by shared end nodes, failing on any branch or break.
+Fetched 2026-12-09: 123 ways, 102.9 km from 16.94 N to 17.60 N, no stops (the
+relation has none). Tunnels are mapped with few nodes, so segment positions
+inside the Karbude tunnel (a single 6.5 km straight chord) are approximate; the
+ground above a tunnel carries no information about it anyway.
+
 ## Bhoonidhi (optional, ISRO)
 
 [Bhoonidhi](https://bhoonidhi.nrsc.gov.in/) hosts NISAR documentation,
