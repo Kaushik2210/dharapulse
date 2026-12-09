@@ -81,6 +81,13 @@ def compute_window(x: np.ndarray, y: np.ndarray, bbox_native: BBox) -> Window:
     return Window(r0, r1, c0, c1)
 
 
+def _read_text(h5: h5py.File, path: str) -> str:
+    if path not in h5:
+        return ""
+    raw = h5[path][()]
+    return raw.decode() if isinstance(raw, bytes) else str(raw)
+
+
 def subset_gunw(
     source: str | Path | IO[bytes],
     bbox_lonlat: BBox,
@@ -111,6 +118,13 @@ def subset_gunw(
         )
         flip_rows = dy > 0  # rasters are written north-up
 
+        versions = {
+            "product_version": _read_text(h5, "/science/LSAR/identification/productVersion"),
+            "product_specification_version": _read_text(
+                h5, "/science/LSAR/identification/productSpecificationVersion"
+            ),
+        }
+
         files: dict[str, Path] = {}
         for layer in layers:
             ds = h5[layer_path(layer, pol, frequency)]
@@ -123,6 +137,7 @@ def subset_gunw(
                 "hdf5_path": ds.name,
                 "polarization": pol,
                 "dharapulse_version": code_version(),
+                **{k: v for k, v in versions.items() if v},
             }
             path = out_dir / f"{granule_id}__{layer}.tif"
             _write_cog(path, data, epsg, transform, nodata, tags)
