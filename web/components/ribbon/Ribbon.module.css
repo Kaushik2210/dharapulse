@@ -1,0 +1,22 @@
+.stage { display: grid; gap: 1rem; }
+.tabs, .controls { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.tabs button, .controls button {
+  min-height: 44px; padding: 0 1rem; background: transparent; color: var(--dp-ink);
+  border: 1px solid var(--dp-ink-faint); font: inherit; cursor: pointer;
+}
+.tabs button[aria-pressed="true"] { border-color: var(--dp-accent); color: var(--dp-accent); }
+.tabs button:focus-visible, .controls button:focus-visible, .tableToggle summary:focus-visible {
+  outline: 2px solid var(--dp-accent); outline-offset: 2px;
+}
+.view { position: relative; height: min(60vh, 520px); border: 1px solid var(--dp-ink-faint); }
+.caption {
+  position: absolute; left: 0.75rem; bottom: 0.75rem; max-width: 28rem;
+  font-family: var(--font-mono, monospace); font-size: 0.75rem; color: var(--dp-ink-muted);
+  background: color-mix(in srgb, var(--dp-bg) 85%, transparent); padding: 0.25rem 0.5rem;
+}
+.summary { color: var(--dp-ink-muted); max-width: 46rem; margin: 0; }
+.credit { color: var(--dp-ink-faint); font-size: 0.75rem; margin: 0; }
+.tableToggle summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.table { border-collapse: collapse; width: 100%; font-family: var(--font-mono, monospace); font-size: 0.8125rem; }
+.table caption { text-align: left; color: var(--dp-ink-muted); padding-bottom: 0.5rem; }
+.table th, .table td { text-align: left; padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--dp-ink-faint); }

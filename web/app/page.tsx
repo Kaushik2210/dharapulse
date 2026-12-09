@@ -1,5 +1,9 @@
 import { FringeStage } from "@/components/fringe/FringeStage";
 import { PairTable } from "@/components/fringe/PairTable";
+import { RibbonStage } from "@/components/ribbon/RibbonStage";
+import konkan from "../public/data/konkan-railway-chiplun-ratnagiri.json";
+import purple from "../public/data/bengaluru-metro-purple-line.json";
+import type { CorridorData } from "@/lib/curtain";
 import { CM_PER_FRINGE, WAVELENGTH_CM, paletteCssStops } from "@/lib/field";
 import { limitations, status } from "@/lib/status";
 import styles from "./page.module.css";
@@ -63,9 +67,24 @@ export default function Home() {
             </div>
           </section>
 
-          <section className={styles.section} aria-labelledby="status-title">
+          <section className={styles.section} aria-labelledby="real-title">
             <header className={styles.sectionHead}>
               <span className={styles.index} aria-hidden="true">02</span>
+              <h2 id="real-title">Real measurements, segment by segment</h2>
+            </header>
+            <div className={styles.sectionBody}>
+              <RibbonStage
+                corridors={[
+                  { label: "Bengaluru Purple Line", data: purple as unknown as CorridorData },
+                  { label: "Konkan Railway", data: konkan as unknown as CorridorData },
+                ]}
+              />
+            </div>
+          </section>
+
+          <section className={styles.section} aria-labelledby="status-title">
+            <header className={styles.sectionHead}>
+              <span className={styles.index} aria-hidden="true">03</span>
               <h2 id="status-title">Where the project is</h2>
             </header>
             <div className={styles.sectionBody}>
@@ -96,7 +115,7 @@ export default function Home() {
 
           <section className={styles.section} aria-labelledby="limits-title">
             <header className={styles.sectionHead}>
-              <span className={styles.index} aria-hidden="true">03</span>
+              <span className={styles.index} aria-hidden="true">04</span>
               <h2 id="limits-title">What this can and cannot tell you</h2>
             </header>
             <div className={styles.sectionBody}>
