@@ -8,6 +8,7 @@ missing pair means an unknown jump.
 
 from __future__ import annotations
 
+import itertools
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date
@@ -33,7 +34,7 @@ def chain_pairs(pairs: Iterable[Pair]) -> Series:
     if not ordered:
         raise ChainError("no pairs to chain")
     shape = np.shape(ordered[0][2])
-    for (_, sec, _), (ref, _, _) in zip(ordered, ordered[1:], strict=False):
+    for (_, sec, _), (ref, _, _) in itertools.pairwise(ordered):
         if sec != ref:
             raise ChainError(f"chain breaks after {sec.isoformat()}: next pair starts {ref}")
     steps = []
