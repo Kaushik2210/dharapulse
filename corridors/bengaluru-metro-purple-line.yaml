@@ -2,10 +2,10 @@ id: bengaluru-metro-purple-line
 name: Bengaluru Namma Metro Purple Line (Challaghatta to Whitefield)
 type: metro
 # Tags checked against live OSM on 2026-12-08: route relation 7841331
-# (and its reverse 1798771) carry network=Namma Metro, ref=Purple.
+# (and its reverse 1798771) carry network=Namma Metro, ref=Purple. The
+# query returns the relations; code adds "out geom" and uses the lowest id.
 osm_query: |
   relation["route"="subway"]["network"="Namma Metro"]["ref"="Purple"]({{bbox}});
-  way(r);
 buffer_m: 200
 segment_length_m: 500
 region_bbox: [77.45, 12.88, 77.78, 13.02]
