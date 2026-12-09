@@ -33,6 +33,16 @@ def test_fetch_dry_run_reports_size_without_credentials(
     assert "2 granule(s); full HDF5 size" in capsys.readouterr().out
 
 
+def test_fetch_track_keeps_only_that_path(
+    recorded_search: Any, capsys: pytest.CaptureFixture[str]
+) -> None:
+    argv = ["fetch", *ARGS, "--dry-run", "--limit", "9", "--track", "77"]
+    assert run(argv, search_fn=recorded_search) == 0
+    rows = [ln for ln in capsys.readouterr().out.splitlines() if ln.startswith("  ")]
+    assert rows
+    assert all(" path 77 " in ln for ln in rows)
+
+
 def test_unknown_corridor_exits_2(capsys: pytest.CaptureFixture[str]) -> None:
     assert run(["search", "--corridor", "nope"]) == 2
     assert "unknown corridor" in capsys.readouterr().err
