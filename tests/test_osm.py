@@ -7,6 +7,8 @@ import pytest
 from dharapulse.corridors.osm import (
     OSM_ATTRIBUTION,
     RouteGeometryError,
+    line_from_ways,
+    line_to_geojson,
     pick_route,
     route_line,
     route_stops,
@@ -74,3 +76,46 @@ def test_geojson_carries_line_stops_and_odbl_attribution() -> None:
     assert gj["features"][0]["properties"]["osm_relation"] == 42
     assert gj["attribution"] == OSM_ATTRIBUTION
     assert "OpenStreetMap" in OSM_ATTRIBUTION and "ODbL" in OSM_ATTRIBUTION
+
+
+def _w(*pts: tuple[float, float]) -> dict[str, Any]:
+    return {"type": "way", "geometry": [{"lon": x, "lat": y} for x, y in pts]}
+
+
+def test_unordered_ways_are_walked_end_to_end() -> None:
+    doc = {
+        "elements": [
+            _w((77.02, 12.90), (77.03, 12.91)),
+            _w((77.01, 12.90), (77.00, 12.90)),  # backwards
+            _w((77.01, 12.90), (77.02, 12.90)),
+        ]
+    }
+    line = line_from_ways(doc)
+    assert line in (
+        [(77.00, 12.90), (77.01, 12.90), (77.02, 12.90), (77.03, 12.91)],
+        [(77.03, 12.91), (77.02, 12.90), (77.01, 12.90), (77.00, 12.90)],
+    )
+
+
+def test_a_branch_is_an_error_not_a_guess() -> None:
+    doc = {
+        "elements": [
+            _w((77.00, 12.90), (77.01, 12.90)),
+            _w((77.01, 12.90), (77.02, 12.90)),
+            _w((77.01, 12.90), (77.01, 12.91)),
+        ]
+    }
+    with pytest.raises(RouteGeometryError, match="branch"):
+        line_from_ways(doc)
+
+
+def test_two_separate_pieces_are_an_error() -> None:
+    doc = {"elements": [_w((77.00, 12.90), (77.01, 12.90)), _w((77.20, 12.90), (77.21, 12.90))]}
+    with pytest.raises(RouteGeometryError, match="disconnected"):
+        line_from_ways(doc)
+
+
+def test_geojson_from_a_plain_line_keeps_attribution() -> None:
+    gj = line_to_geojson([(77.0, 12.9), (77.1, 12.9)], "konkan-x", {"osm_relation": 337228})
+    assert gj["attribution"] == OSM_ATTRIBUTION
+    assert gj["features"][0]["properties"]["corridor"] == "konkan-x"
