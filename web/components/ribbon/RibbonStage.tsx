@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 import { type CorridorData, buildCurtains } from "@/lib/curtain";
 import { CM_PER_FRINGE } from "@/lib/field";
@@ -12,12 +12,14 @@ const RibbonCanvas = dynamic(() => import("./RibbonCanvas"), { ssr: false });
 const SPAN = 20;
 const UNITS_PER_CM = 0.9;
 const STEP = Math.PI / 12;
+const RADIANS_PER_PX = 0.008;
 
 export type NamedCorridor = { label: string; data: CorridorData };
 
 export function RibbonStage({ corridors }: { corridors: NamedCorridor[] }) {
   const [index, setIndex] = useState(0);
   const [azimuth, setAzimuth] = useState(0.5);
+  const drag = useRef<number | null>(null);
   const { label, data } = corridors[index];
 
   const built = useMemo(() => buildCurtains(data, { span: SPAN, unitsPerCm: UNITS_PER_CM }), [data]);
@@ -40,7 +42,25 @@ export function RibbonStage({ corridors }: { corridors: NamedCorridor[] }) {
         ))}
       </div>
 
-      <div className={styles.view}>
+      <div
+        className={styles.view}
+        onPointerDown={(e) => {
+          drag.current = e.clientX;
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }}
+        onPointerMove={(e) => {
+          if (drag.current === null) return;
+          const dx = e.clientX - drag.current;
+          drag.current = e.clientX;
+          setAzimuth((a) => a - dx * RADIANS_PER_PX);
+        }}
+        onPointerUp={() => {
+          drag.current = null;
+        }}
+        onPointerCancel={() => {
+          drag.current = null;
+        }}
+      >
         <RibbonCanvas measured={built.measured} unmeasured={built.unmeasured} azimuth={azimuth} span={SPAN} />
         <div className={styles.caption} aria-hidden="true">
           Curtain height = total line-of-sight motion per 500 m segment. Drawn about{" "}
