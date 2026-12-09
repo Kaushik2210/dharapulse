@@ -1,0 +1,128 @@
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pytest
+import rasterio
+from rasterio.transform import from_origin
+from rasterio.warp import transform as warp
+
+from dharapulse.cli import run
+from dharapulse.process.pair import PHASE_SIGN, WAVELENGTH_CM
+
+X0, Y0 = 760_000.0, 1_445_000.0
+ROWS, COLS = 60, 160
+LINE_Y = 1_443_400.0
+LINE_X = (761_000.0, 768_000.0)
+PAIRS = [
+    ("20261029", "20261110"),
+    ("20261110", "20261122"),
+    ("20261122", "20261204"),
+]
+
+
+def _scene(i: int, ref: str, sec: str, path: int = 77) -> str:
+    return (
+        f"NISAR_L2_PR_GUNW_{34 + i:03d}_{path:03d}_D_082_{35 + i:03d}_4000_SH_"
+        f"{ref}T131919_{ref}T131954_{sec}T131920_{sec}T131954_P05036_N_F_J_001"
+    )
+
+
+def _write(path: Path, data: np.ndarray, tags: dict[str, str]) -> None:
+    profile = {
+        "driver": "GTiff",
+        "height": ROWS,
+        "width": COLS,
+        "count": 1,
+        "dtype": str(data.dtype),
+        "crs": "EPSG:32643",
+        "transform": from_origin(X0, Y0, 80.0, 80.0),
+    }
+    with rasterio.open(path, "w", **profile) as dst:
+        dst.write(data, 1)
+        dst.update_tags(**tags)
+
+
+def _make_pair(root: Path, i: int, ref: str, sec: str, los_cm: np.ndarray) -> None:
+    scene = _scene(i, ref, sec)
+    d = root / "bengaluru-metro-purple-line" / scene
+    d.mkdir(parents=True)
+    tags = {"granule_id": scene, "product_version": "1.0.20", "dharapulse_version": "test"}
+    phase = (los_cm / (PHASE_SIGN * WAVELENGTH_CM / (4 * math.pi)) - 40.0).astype("f4")
+    _write(d / f"{scene}__unwrappedPhase.tif", phase, tags)
+    _write(d / f"{scene}__ionospherePhaseScreen.tif", np.full((ROWS, COLS), -40.0, "f4"), tags)
+    _write(d / f"{scene}__coherenceMagnitude.tif", np.full((ROWS, COLS), 0.8, "f4"), tags)
+    _write(d / f"{scene}__connectedComponents.tif", np.ones((ROWS, COLS), "u2"), tags)
+
+
+@pytest.fixture
+def scene_tree(tmp_path: Path) -> dict[str, Path]:
+    rng = np.random.default_rng(3)
+    data = tmp_path / "gunw"
+    xs = X0 + 80.0 * (np.arange(COLS) + 0.5)
+    for i, (ref, sec) in enumerate(PAIRS):
+        los = rng.normal(0.0, 0.1, (ROWS, COLS))
+        if i >= 1:  # two consecutive pairs sink inside one 500 m stretch of the line
+            near = (np.abs(xs - 764_250.0) < 250.0)[None, :]
+            rows = np.arange(ROWS)
+            band = (np.abs(Y0 - 80.0 * (rows + 0.5) - LINE_Y) < 200.0)[:, None]
+            los = los - 2.5 * (band & near)
+        _make_pair(data, i, ref, sec, los)
+    lon, lat = warp("EPSG:32643", "EPSG:4326", list(LINE_X), [LINE_Y, LINE_Y])
+    geo = tmp_path / "line.geojson"
+    geo.write_text(
+        json.dumps(
+            {
+                "type": "FeatureCollection",
+                "features": [
+                    {
+                        "type": "Feature",
+                        "geometry": {
+                            "type": "LineString",
+                            "coordinates": list(zip(lon, lat, strict=True)),
+                        },
+                        "properties": {},
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    return {"data": data, "geo": geo, "out": tmp_path / "evidence.json"}
+
+
+def _argv(t: dict[str, Path], *extra: str) -> list[str]:
+    return [
+        "analyze", "--corridor", "bengaluru-metro-purple-line", "--track", "77",
+        "--data-dir", str(t["data"]), "--geometry", str(t["geo"]), "--out", str(t["out"]),
+        *extra,
+    ]  # fmt: skip
+
+
+def test_injected_two_pair_sink_raises_one_alert_with_full_evidence(
+    scene_tree: dict[str, Path], capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert run(_argv(scene_tree)) == 0
+    doc: dict[str, Any] = json.loads(scene_tree["out"].read_text(encoding="utf-8"))
+    (alert,) = doc["alerts"]
+    assert alert["sign"] == -1
+    assert alert["finding"] == "anomalous displacement detected, needs expert review"
+    assert [p["reference"] for p in alert["pairs"]] == ["2026-11-10", "2026-11-22"]
+    ev = alert["evidence"]
+    assert len(ev["granule_ids"]) == 2 and ev["stream"] == "PR"
+    assert ev["product_version"] == "1.0.20"
+    assert len(ev["cog_paths"]) >= 2 and ev["code_version"] == "test"
+    assert doc["thresholds"]["min_consecutive"] == 2
+    out = capsys.readouterr().out
+    assert "1 alert" in out and "needs expert review" in out
+
+
+def test_analyze_needs_at_least_two_pairs(
+    scene_tree: dict[str, Path], capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert run(_argv(scene_tree, "--track", "12")) == 5
+    assert "no pairs" in capsys.readouterr().err
