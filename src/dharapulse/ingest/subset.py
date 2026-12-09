@@ -104,7 +104,11 @@ def subset_gunw(
         bbox_native = transform_bounds("EPSG:4326", f"EPSG:{epsg}", *bbox_lonlat, densify_pts=21)
         win = compute_window(x, y, bbox_native)
         xs, ys = x[win.col0 : win.col1], y[win.row0 : win.row1]
-        transform = from_origin(float(xs.min()), float(ys.max()), abs(dx), abs(dy))
+        # x/y are pixel centres (D-102272, CF dimension scales); the COG wants the
+        # outer corner of the top-left pixel.
+        transform = from_origin(
+            float(xs.min()) - abs(dx) / 2, float(ys.max()) + abs(dy) / 2, abs(dx), abs(dy)
+        )
         flip_rows = dy > 0  # rasters are written north-up
 
         files: dict[str, Path] = {}
