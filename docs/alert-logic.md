@@ -36,6 +36,7 @@ without all of these is a bug.
 
 ## Known weaknesses to be shown, not hidden
 
-- Ionosphere is not corrected by default (L-band is sensitive to it).
+- Ionosphere: the GUNW phase screen is subtracted before the LOS conversion
+  (`correct_ionosphere`). Residual ionosphere and troposphere remain.
 - Short time series until the backlog fills in.
 - 80 m pixels mix structures and ground.

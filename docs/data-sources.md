@@ -16,7 +16,7 @@ Geocoded Unwrapped Interferogram, one product per 12-day nearest-neighbour pair.
 | Product | GUNW, L2, geocoded to UTM / polar stereographic | [nisar-docs GUNW page](https://nisar-docs.asf.alaska.edu/gunw/) |
 | Unwrapped phase posting | 80 m (wrapped interferogram 20 m) | same |
 | Pairs | co-pol (HH or VV) nearest-neighbour 12-day only, frequency A only | same |
-| Ionosphere | phase screen is *included* but **not applied** | same |
+| Ionosphere | phase screen is *included* but **not applied**; I subtract it | same |
 | Troposphere, solid Earth tide | look-up tables included, **not removed** | same |
 | asf_search dataset | `asf_search.DATASET.NISAR` (`"NISAR"`), also `NISAR_SCIENCE_PRODUCTS` | asf_search 14.1.1 source, [DATASET.py](https://github.com/asfadmin/Discovery-asf_search/blob/master/asf_search/constants/DATASET.py) |
 | asf_search product level | `processingLevel="GUNW"`; `PRODUCT_TYPE` also has `GUNW_STD`, `GUNW_UNW`, `GUNW_CON`, `GUNW_AMP` | asf_search 14.1.1 `PRODUCT_TYPE` |

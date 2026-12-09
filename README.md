@@ -43,7 +43,7 @@ Not built yet: time series, Sentinel-1 baseline, alerts, API, 3D views, PDF.
 - **80 m pixels.** Corridor-scale monitoring, not single-pillar.
 - **Short history.** Validated NISAR data starts 21 Oct 2026; the backlog arrives through end of 2026. There is a permanent gap from 27 Jul to 10 Aug 2026.
 - **12-day pairs only.** GUNW is nearest-neighbour pairs.
-- **Ionosphere not corrected** by default. L-band is sensitive to it.
+- **Ionosphere is only partly removed.** I subtract the product's phase screen; what it misses, and the troposphere, stay in the signal.
 - **L-band is not uniformly better than C-band.** Both are shown, with uncertainty.
 
 ## Quick start
