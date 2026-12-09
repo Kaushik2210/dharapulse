@@ -129,6 +129,20 @@ def evidence(
                 },
             }
         )
+    segments = []
+    for j, seg in enumerate(series.segments):
+        steps = series.step_cm[:, j]
+        done = not np.isnan(steps).any()
+        segments.append(
+            {
+                "segment": seg,
+                "along_track_m": [(seg - 1) * segment_length_m, seg * segment_length_m],
+                "step_cm": [None if np.isnan(v) else round(float(v), 3) for v in steps],
+                "n_valid": [int(v) for v in series.n_valid[:, j]],
+                # None unless every pair has a measurement: a partial sum would mislead.
+                "cumulative_cm": round(float(steps.sum()), 3) if done else None,
+            }
+        )
     return {
         "corridor": corridor_id,
         "track": track,
@@ -136,6 +150,8 @@ def evidence(
         "n_segments": len(series.segments),
         "n_flagged_segment_pairs": n_flagged,
         "thresholds": asdict(params),
+        "pair_dates": [{"reference": str(r), "secondary": str(s)} for r, s in series.pair_dates],
+        "segments": segments,
         "alerts": out_alerts,
     }
 
