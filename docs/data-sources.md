@@ -146,6 +146,12 @@ Whitefield) with reverse 1798771; tags `route=subway`,
 `network=Namma Metro`, `ref=Purple`. OSM data is ODbL; output that contains
 OSM geometry must carry the attribution.
 
+`dharapulse geometry --corridor <id>` runs the corridor's `osm_query`, takes the
+lowest-id direction (1798771, stored Whitefield to Challaghatta), flips and
+joins its ways into one line (any join gap over 50 m is an error) and writes
+`corridors/<id>.geojson` with the stops and the attribution. Fetched
+2026-12-09: 53 ways, 43.5 km, 37 stops. Segment 1 starts at Whitefield.
+
 ## Bhoonidhi (optional, ISRO)
 
 [Bhoonidhi](https://bhoonidhi.nrsc.gov.in/) hosts NISAR documentation,
