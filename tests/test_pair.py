@@ -7,6 +7,7 @@ from dharapulse.process.pair import (
     CM_PER_FRINGE,
     WAVELENGTH_CM,
     StableReferenceError,
+    correct_ionosphere,
     los_displacement_cm,
     reference_to_stable,
     valid_mask,
@@ -75,3 +76,22 @@ def test_reference_refuses_too_few_stable_pixels() -> None:
     los = np.zeros(4)
     with pytest.raises(StableReferenceError, match="stable"):
         reference_to_stable(los, np.ones(4, bool), np.array([True, False, False, False]), 2)
+
+
+def test_ionosphere_screen_is_subtracted() -> None:
+    ground = np.array([[0.5, -1.0], [2.0, 0.0]])
+    iono = np.array([[-40.0, -42.5], [-41.0, -39.0]])
+    assert np.allclose(correct_ionosphere(ground + iono, iono), ground)
+
+
+def test_ionosphere_gap_leaves_nan_not_raw_phase() -> None:
+    phase = np.array([1.0, 2.0, np.nan])
+    iono = np.array([0.5, np.nan, 0.5])
+    out = correct_ionosphere(phase, iono)
+    assert out[0] == 0.5
+    assert np.isnan(out[1]) and np.isnan(out[2])
+
+
+def test_ionosphere_shape_mismatch_raises() -> None:
+    with pytest.raises(ValueError, match="grid"):
+        correct_ionosphere(np.zeros((2, 3)), np.zeros((3, 2)))
