@@ -51,16 +51,25 @@ on `main`, read 2026-12-08. Root for frequency A:
 These are the only paths in `src/dharapulse/ingest/layers.py`. Asking for
 any other layer raises an error until it is verified and added here.
 
+### Verified on 2026-12-09
+
+- **Pixel registration.** `xCoordinates` / `yCoordinates` are pixel centres:
+  the [L2 GUNW product specification](https://nisar.asf.earthdatacloud.nasa.gov/NISAR-SAMPLE-DATA/DOCS/NISAR_D-102272_RevE_NASA_SDS_Product_Specification_L2_GUNW_Nov8_2024_w-sigs.pdf)
+  says each element is the grid location at the centre of the pixel. My COGs
+  were 40 m off (corner placed at the first centre) until `9ca8cd1`; they now
+  put the corner half a pixel west and north. Real granules have centres on
+  multiples of 80 m, so corners land on 40 m offsets.
+- **Phase sign.** The spec does not state it, so I read the ISCE3 source that
+  produces the product (`cxx/isce3/signal/Crossmul.cpp`): the interferogram is
+  reference times conj(secondary), and flattening removes
+  exp(-j 4 pi dr / wavelength) with dr the secondary minus reference range.
+  Phase therefore grows with range, and `PHASE_SIGN = -1` gives positive LOS
+  toward the satellite. Still to do: confirm on a pair over a known
+  subsidence area before any alert relies on it.
+
 ### Not yet verified
 
-- **Pixel registration.** Whether `xCoordinates` / `yCoordinates` are pixel
-  centres or edges. I follow MintPy (first x, max y as origin). Check against
-  the [L2 GUNW product specification](https://nisar.asf.earthdatacloud.nasa.gov/NISAR-SAMPLE-DATA/DOCS/NISAR_D-102272_RevE_NASA_SDS_Product_Specification_L2_GUNW_Nov8_2024_w-sigs.pdf)
-  on the first real granule. Worst case is a 40 m shift.
-- **Phase sign.** `process/pair.py` uses `PHASE_SIGN = -1` (ISCE3 habit:
-  phase grows with range, so positive LOS means toward the satellite). The
-  ASF user guide does not state it. Check the product spec, then confirm on a
-  real pair over a known subsidence area before any alert uses it.
+
 - **Centre frequency.** 1.2575 GHz is hard-coded. Read it from the granule
   metadata once the dataset path is confirmed.
 - **Ionosphere uncertainty layer name.** The docs mention it; I have not
