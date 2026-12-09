@@ -18,7 +18,9 @@ from dharapulse.corridors.config import DEFAULT_DIR, CorridorError, load_corrido
 from dharapulse.corridors.osm import (
     PostFn,
     RouteGeometryError,
+    line_from_ways,
     line_length_m,
+    line_to_geojson,
     pick_route,
     query_overpass,
     to_geojson,
@@ -149,15 +151,22 @@ def _analyze(corridor: Any, args: argparse.Namespace) -> int:
 def _geometry(corridor: Any, out: Path, osm_post_fn: PostFn | None) -> int:
     doc = query_overpass(corridor.overpass_body(), post_fn=osm_post_fn)
     try:
-        rel = pick_route(doc)
-        gj = to_geojson(rel, corridor.id)
+        if any(e.get("type") == "relation" for e in doc.get("elements", [])):
+            rel = pick_route(doc)
+            gj = to_geojson(rel, corridor.id)
+            what = f"OSM relation {rel['id']}"
+        else:
+            line = line_from_ways(doc)
+            gj = line_to_geojson(line, corridor.id)
+            n_ways = sum(1 for e in doc["elements"] if e.get("type") == "way")
+            what = f"{n_ways} way(s)"
     except RouteGeometryError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 4
     out.write_text(json.dumps(gj, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    line = gj["features"][0]["geometry"]["coordinates"]
-    km = line_length_m([(x, y) for x, y in line]) / 1000
-    print(f"OSM relation {rel['id']}: {km:.1f} km, {len(gj['features']) - 1} stop(s) -> {out}")
+    coords = gj["features"][0]["geometry"]["coordinates"]
+    km = line_length_m([(x, y) for x, y in coords]) / 1000
+    print(f"{what}: {km:.1f} km, {len(gj['features']) - 1} stop(s) -> {out}")
     return 0
 
 
