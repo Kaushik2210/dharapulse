@@ -47,6 +47,9 @@ def build_parser() -> argparse.ArgumentParser:
     f = sub.add_parser("fetch", help="subset GUNW layers over a corridor into COGs")
     common(f)
     f.add_argument("--limit", type=int, default=2, help="max granules to fetch (default 2)")
+    f.add_argument(
+        "--track", type=int, help="only this NISAR path number (pick one that covers the corridor)"
+    )
     f.add_argument("--layers", nargs="+", default=list(DEFAULT_RASTER_LAYERS))
     f.add_argument(
         "--out", type=Path, default=Path(os.environ.get("DHARAPULSE_DATA_DIR", "data")) / "gunw"
@@ -161,6 +164,8 @@ def run(
             hyp3_connect,
         )
 
+    if args.track is not None:
+        granules = [g for g in granules if g.path_number == args.track]
     chosen = granules[-args.limit :] if args.limit else granules
     full = sum(g.h5_bytes or 0 for g in chosen)
     print(
