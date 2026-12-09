@@ -115,7 +115,7 @@ def test_injected_two_pair_sink_raises_one_alert_with_full_evidence(
     ev = alert["evidence"]
     assert len(ev["granule_ids"]) == 2 and ev["stream"] == "PR"
     assert ev["product_version"] == "1.0.20"
-    assert len(ev["cog_paths"]) >= 2 and ev["code_version"] == "test"
+    assert len(ev["cog_paths"]) >= 2 and ev["cog_code_version"] == "test" and ev["code_version"]
     assert doc["thresholds"]["min_consecutive"] == 2
     out = capsys.readouterr().out
     assert "1 alert" in out and "needs expert review" in out

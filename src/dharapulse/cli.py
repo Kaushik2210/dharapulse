@@ -12,6 +12,8 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
+from dharapulse.alerts.analysis import AnalysisError, analyze
+from dharapulse.alerts.gate import GateParams
 from dharapulse.corridors.config import DEFAULT_DIR, CorridorError, load_corridor
 from dharapulse.corridors.osm import (
     PostFn,
@@ -76,6 +78,24 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="really submit to HyP3 (spends credits); default is a dry run",
     )
+    a = sub.add_parser("analyze", help="run the consistency gate on the fetched pairs of one track")
+    a.add_argument("--corridor", required=True)
+    a.add_argument("--track", type=int, required=True, help="NISAR path number to analyse")
+    a.add_argument(
+        "--corridor-dir",
+        type=Path,
+        default=Path(os.environ.get("DHARAPULSE_CORRIDOR_DIR", DEFAULT_DIR)),
+    )
+    a.add_argument(
+        "--data-dir",
+        type=Path,
+        default=Path(os.environ.get("DHARAPULSE_DATA_DIR", "data")) / "gunw",
+    )
+    a.add_argument("--geometry", type=Path, help="default: corridors/<id>.geojson")
+    a.add_argument("--out", type=Path, help="default: data/alerts/<id>.json")
+    a.add_argument("--abs-floor-cm", type=float, default=GateParams.abs_floor_cm)
+    a.add_argument("--z", type=float, default=GateParams.z)
+    a.add_argument("--min-consecutive", type=int, default=GateParams.min_consecutive)
     g = sub.add_parser("geometry", help="save the corridor centreline from OpenStreetMap")
     g.add_argument("--corridor", required=True)
     g.add_argument(
@@ -85,6 +105,45 @@ def build_parser() -> argparse.ArgumentParser:
     )
     g.add_argument("--out", type=Path, help="default: corridors/<id>.geojson")
     return p
+
+
+def _analyze(corridor: Any, args: argparse.Namespace) -> int:
+    params = GateParams(
+        abs_floor_cm=args.abs_floor_cm, z=args.z, min_consecutive=args.min_consecutive
+    )
+    geometry = args.geometry or args.corridor_dir / f"{corridor.id}.geojson"
+    out = (
+        args.out
+        or Path(os.environ.get("DHARAPULSE_DATA_DIR", "data")) / "alerts" / f"{corridor.id}.json"
+    )
+    try:
+        doc = analyze(
+            args.data_dir / corridor.id,
+            geometry,
+            corridor.id,
+            args.track,
+            corridor.buffer_m,
+            corridor.segment_length_m,
+            params,
+        )
+    except (AnalysisError, OSError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 5
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
+    n = len(doc["alerts"])
+    print(
+        f"track {doc['track']}: {doc['n_pairs']} pair(s), {doc['n_segments']} segment(s), "
+        f"{doc['n_flagged_segment_pairs']} flagged segment-pair(s), {n} alert(s) -> {out}"
+    )
+    for al in doc["alerts"]:
+        lo, hi = al["along_track_m"]
+        print(
+            f"  segment {al['segment']} ({lo / 1000:.1f}-{hi / 1000:.1f} km along the line): "
+            f"{al['total_los_cm']:+.1f} cm {al['sign_meaning']} over "
+            f"{al['pairs'][0]['reference']} to {al['pairs'][-1]['secondary']} - {al['finding']}"
+        )
+    return 0
 
 
 def _geometry(corridor: Any, out: Path, osm_post_fn: PostFn | None) -> int:
@@ -169,6 +228,8 @@ def run(
     except CorridorError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
+    if args.command == "analyze":
+        return _analyze(corridor, args)
     if args.command == "geometry":
         out = args.out or args.corridor_dir / f"{corridor.id}.geojson"
         return _geometry(corridor, out, osm_post_fn)
