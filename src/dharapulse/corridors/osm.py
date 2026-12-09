@@ -84,22 +84,70 @@ def route_stops(rel: Mapping[str, Any]) -> list[tuple[str, float, float]]:
     ]
 
 
-def to_geojson(rel: Mapping[str, Any], corridor_id: str) -> dict[str, Any]:
-    line = route_line(rel)
-    tags = rel.get("tags", {})
-    features: list[dict[str, Any]] = [
-        {
-            "type": "Feature",
-            "geometry": {"type": "LineString", "coordinates": [list(p) for p in line]},
-            "properties": {
-                "corridor": corridor_id,
-                "osm_relation": int(rel["id"]),
-                "from": tags.get("from"),
-                "to": tags.get("to"),
-            },
-        }
+def _key(p: LonLat) -> tuple[float, float]:
+    return (round(p[0], 6), round(p[1], 6))  # OSM ways share nodes, so ends match exactly
+
+
+def line_from_ways(doc: Mapping[str, Any]) -> list[LonLat]:
+    """One line from loose, unordered ways (a long railway). Branches and breaks are errors."""
+    ways = [
+        [(float(p["lon"]), float(p["lat"])) for p in e["geometry"]]
+        for e in doc.get("elements", [])
+        if e.get("type") == "way" and len(e.get("geometry") or []) >= 2
     ]
-    features += [
+    if not ways:
+        raise RouteGeometryError("Overpass returned no ways")
+    at: dict[tuple[float, float], list[int]] = {}
+    for i, w in enumerate(ways):
+        for end in (w[0], w[-1]):
+            at.setdefault(_key(end), []).append(i)
+    fork = next((k for k, v in at.items() if len(v) > 2), None)
+    if fork is not None:
+        raise RouteGeometryError(f"branch at {fork[0]:.5f}, {fork[1]:.5f}: more than two ways meet")
+    starts = [k for k, v in at.items() if len(v) == 1]
+    if not starts:
+        raise RouteGeometryError("the ways form a closed loop")
+    cur = starts[0]
+    used: set[int] = set()
+    line: list[LonLat] = []
+    nxt: int | None = at[cur][0]
+    while nxt is not None and nxt not in used:
+        used.add(nxt)
+        w = ways[nxt]
+        if _key(w[0]) != cur:
+            w = w[::-1]
+        line.extend(w if not line else w[1:])
+        cur = _key(w[-1])
+        nxt = next((j for j in at[cur] if j not in used), None)
+    if len(used) != len(ways):
+        raise RouteGeometryError(f"disconnected: reached {len(used)} of {len(ways)} ways")
+    return line
+
+
+def line_to_geojson(
+    line: Sequence[LonLat], corridor_id: str, props: Mapping[str, Any] | None = None
+) -> dict[str, Any]:
+    return {
+        "type": "FeatureCollection",
+        "attribution": OSM_ATTRIBUTION,
+        "features": [
+            {
+                "type": "Feature",
+                "geometry": {"type": "LineString", "coordinates": [list(p) for p in line]},
+                "properties": {"corridor": corridor_id, **(props or {})},
+            }
+        ],
+    }
+
+
+def to_geojson(rel: Mapping[str, Any], corridor_id: str) -> dict[str, Any]:
+    tags = rel.get("tags", {})
+    gj = line_to_geojson(
+        route_line(rel),
+        corridor_id,
+        {"osm_relation": int(rel["id"]), "from": tags.get("from"), "to": tags.get("to")},
+    )
+    gj["features"] += [
         {
             "type": "Feature",
             "geometry": {"type": "Point", "coordinates": [lon, lat]},
@@ -107,7 +155,7 @@ def to_geojson(rel: Mapping[str, Any], corridor_id: str) -> dict[str, Any]:
         }
         for name, lon, lat in route_stops(rel)
     ]
-    return {"type": "FeatureCollection", "attribution": OSM_ATTRIBUTION, "features": features}
+    return gj
 
 
 def _post(url: str, body: str) -> bytes:
