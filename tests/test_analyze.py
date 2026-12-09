@@ -126,3 +126,16 @@ def test_analyze_needs_at_least_two_pairs(
 ) -> None:
     assert run(_argv(scene_tree, "--track", "12")) == 5
     assert "no pairs" in capsys.readouterr().err
+
+
+def test_output_carries_per_segment_steps_for_the_ribbon(scene_tree: dict[str, Path]) -> None:
+    assert run(_argv(scene_tree)) == 0
+    doc: dict[str, Any] = json.loads(scene_tree["out"].read_text(encoding="utf-8"))
+    segs = doc["segments"]
+    assert len(segs) == doc["n_segments"]
+    assert segs[0]["along_track_m"] == [0.0, 500.0]
+    assert all(len(s["step_cm"]) == 3 and len(s["n_valid"]) == 3 for s in segs)
+    sunk = min(segs, key=lambda s: s["cumulative_cm"] if s["cumulative_cm"] is not None else 0)
+    assert sunk["cumulative_cm"] == pytest.approx(-5.0, abs=0.6)  # two pairs of -2.5 cm
+    assert sunk["segment"] == doc["alerts"][0]["segment"]
+    assert doc["pair_dates"][0] == {"reference": "2026-10-29", "secondary": "2026-11-10"}
