@@ -4,6 +4,7 @@ import { Canvas, useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import { BufferAttribute, BufferGeometry, DoubleSide } from "three";
 
+import { FOV_DEG, cameraPosition } from "@/lib/camera";
 import type { Curtain, Unmeasured } from "@/lib/curtain";
 
 type Props = {
@@ -47,12 +48,12 @@ function GroundLine({ u }: { u: Unmeasured }) {
 function Rig({ azimuth, span }: { azimuth: number; span: number }) {
   const camera = useThree((s) => s.camera);
   const invalidate = useThree((s) => s.invalidate);
+  const aspect = useThree((s) => s.size.width / s.size.height);
   useEffect(() => {
-    const r = span * 0.9;
-    camera.position.set(Math.sin(azimuth) * r, span * 0.45, Math.cos(azimuth) * r);
+    camera.position.set(...cameraPosition(azimuth, span, aspect));
     camera.lookAt(0, 0, 0);
     invalidate();
-  }, [azimuth, span, camera, invalidate]);
+  }, [azimuth, span, aspect, camera, invalidate]);
   return null;
 }
 
@@ -62,7 +63,7 @@ export default function RibbonCanvas({ measured, unmeasured, azimuth, span }: Pr
     <Canvas
       frameloop="demand"
       dpr={[1, 2]}
-      camera={{ fov: 40, near: 0.1, far: 200 }}
+      camera={{ fov: FOV_DEG, near: 0.1, far: 200 }}
       gl={{ antialias: true }}
       aria-hidden="true"
     >
