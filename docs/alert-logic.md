@@ -47,3 +47,7 @@ without all of these is a bug.
   (`correct_ionosphere`). Residual ionosphere and troposphere remain.
 - Short time series until the backlog fills in.
 - 80 m pixels mix structures and ground.
+
+## Cross-check status (2026-12-09)
+
+The NISAR versus Sentinel-1 agreement rule is not implemented. A first single-pair comparison over the Purple Line showed no agreement at the 1 cm scale (see progress.md), so I will not rely on the two sensors agreeing about motion this small until they have been compared over a real event.
