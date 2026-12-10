@@ -19,3 +19,5 @@ One line per working session.
 - 2026-12-10: Second NISAR track over the Purple Line (path 12, ascending, 3 pairs, 2026-10-25 to 11-30; path 77 has no more than its 3 published pairs). Gate: 0 flagged steps, 0 alerts. Challaghatta segments 85 to 88 total -0.1 to -0.3 cm on path 12 against -2.7 to -3.8 cm on path 77, over largely the same weeks, so I no longer treat that step as a ground-motion candidate; atmosphere on path 77 is the likelier explanation, though I have not run a tropospheric correction to show it. Across all 88 segments the two tracks' 36-day totals do not correlate (-0.24, rms difference 1.6 cm; the viewing directions differ, so this is not a like-for-like comparison). That is a measure of the noise floor: roughly 1 cm over 36 days per segment.
 
 - 2026-12-10: checked drag-to-rotate in a browser with a mouse, at desktop and phone width. It works; the ends of the line used to leave the frame at some angles, now fixed. Not yet tried with a real finger on a phone.
+
+- 2026-12-10: web app deployed to https://dharapulse.vercel.app (manual deploy of `web/`; pushes do not redeploy it).
