@@ -75,7 +75,12 @@ export default function Home() {
             <div className={styles.sectionBody}>
               <RibbonStage
                 corridors={[
-                  { label: "Bengaluru Purple Line", data: purple as unknown as CorridorData },
+                  {
+                    label: "Bengaluru Purple Line",
+                    data: purple as unknown as CorridorData,
+                    caveat:
+                      "The dip at the Challaghatta end is probably not ground movement. A second NISAR track (path 12, 25 October to 30 November 2026) measures only -0.1 to -0.3 cm there. Atmospheric delay is the likely cause, but that is not yet confirmed.",
+                  },
                   { label: "Konkan Railway", data: konkan as unknown as CorridorData },
                 ]}
               />
