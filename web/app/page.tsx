@@ -35,8 +35,7 @@ export default function Home() {
           </h1>
           <p className={styles.lede}>
             DharaPulse watches rail, metro, highway and dam corridors with NASA-ISRO NISAR L-band
-            radar, checks each change against Sentinel-1, and raises an alert only when
-            consecutive 12-day pairs agree. Scroll to watch motion build up. Hover to read it.
+            radar and raises an alert only when consecutive 12-day pairs agree. Scroll to watch motion build up. Hover to read it.
           </p>
         </FringeStage>
 
@@ -99,12 +98,12 @@ export default function Home() {
                 <dd>{status.corridors}</dd>
               </div>
               <div>
-                <dt>Validated NISAR pairs</dt>
-                <dd>{status.validatedPairs}</dd>
+                <dt>NISAR pairs analysed</dt>
+                <dd>{status.pairsAnalysed}</dd>
               </div>
               <div>
-                <dt>Tracks over Bengaluru</dt>
-                <dd>{status.tracksOverBengaluru}</dd>
+                <dt>NISAR tracks used</dt>
+                <dd>{status.tracksUsed}</dd>
               </div>
               <div>
                 <dt>Alerts raised</dt>
@@ -112,8 +111,9 @@ export default function Home() {
               </div>
             </dl>
             <p className={styles.note}>
-              Counts come from a real archive search on {status.asOf}. No real interferogram is on
-              this page yet.
+              Counts as of {status.asOf}. The fringe picture at the top is illustrative; the
+              corridor view uses real NISAR measurements. Alert thresholds are placeholders and
+              have not been backtested.
             </p>
             </div>
           </section>

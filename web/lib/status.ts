@@ -1,13 +1,13 @@
 /**
- * Static project status until the API exists (Phase 4). Every number here
- * comes from a real `dharapulse search` run on the date in `asOf`.
+ * Static project status, because the page does not call the API yet. The
+ * counts come from the `dharapulse analyze` runs as of the date in `asOf`.
  */
 export const status = {
-  asOf: "2026-12-08",
-  phase: "Phase 1: find and fetch",
-  corridors: 1,
-  tracksOverBengaluru: 3,
-  validatedPairs: 9,
+  asOf: "2026-12-10",
+  phase: "Early results, not yet validated",
+  corridors: 2,
+  tracksUsed: 3,
+  pairsAnalysed: 9,
   alerts: 0,
 } as const;
 
@@ -15,7 +15,7 @@ export const limitations = [
   "80 m pixels: this is corridor-scale monitoring, not single-pillar.",
   "Validated NISAR data starts 21 Oct 2026, so time series are still short.",
   "GUNW comes as 12-day nearest-neighbour pairs only.",
-  "The ionosphere correction is not applied by default. L-band is sensitive to it.",
-  "L-band is not uniformly better than C-band. Both are shown side by side.",
+  "The ionosphere correction is applied, but leftover atmosphere can still look like about 1 cm of motion.",
+  "Sentinel-1 has been compared once and did not agree with NISAR. It is not part of the alert rule yet.",
   "An alert means anomalous displacement that needs expert review. Nothing more.",
 ] as const;
