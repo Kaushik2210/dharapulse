@@ -21,3 +21,4 @@ One line per working session.
 - 2026-12-10: checked drag-to-rotate in a browser with a mouse, at desktop and phone width. It works; the ends of the line used to leave the frame at some angles, now fixed. Not yet tried with a real finger on a phone.
 
 - 2026-12-10: web app deployed to https://dharapulse.vercel.app (manual deploy of `web/`; pushes do not redeploy it).
+- 2026-12-10: connected the GitHub repo to Vercel with `web` as the root directory, so pushes to main now deploy the site.
