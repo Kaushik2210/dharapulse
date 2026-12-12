@@ -5,6 +5,12 @@ import type { CorridorData } from "./curtain.ts";
 /** The only wording an alert may carry. It matches the analysis output. */
 export const FINDING = "anomalous displacement detected, needs expert review";
 
+export type Sentinel1Status = {
+  status: string;
+  pairs: { reference: string; secondary: string }[];
+  steps_cm: number[];
+};
+
 export type AlertEvidence = {
   segment: number;
   along_track_m: [number, number];
@@ -12,6 +18,8 @@ export type AlertEvidence = {
   sign_meaning: string;
   total_los_cm: number;
   finding: string;
+  /** Absent in data exported before Sentinel-1 corroboration existed. */
+  sentinel1?: Sentinel1Status;
   pairs: { reference: string; secondary: string }[];
   evidence: {
     granule_ids: string[];
@@ -82,4 +90,23 @@ export function resultSentence(data: EvidenceData): string {
   }
   const segs = data.alerts.map((a) => a.segment).join(", ");
   return `${data.n_alerts} segment(s) passed the consistency gate (segment ${segs}): ${FINDING}.`;
+}
+
+/** One plain sentence on what Sentinel-1 says about an alert. It never claims more than the status. */
+export function sentinel1Text(s: Sentinel1Status | undefined): string {
+  if (!s || s.status === "not_checked") return "Sentinel-1 was not checked for this alert.";
+  const when = s.pairs.map((p) => `${p.reference} to ${p.secondary}`).join("; ");
+  const steps = s.steps_cm.map((v) => `${v > 0 ? "+" : ""}${v}`).join(", ");
+  switch (s.status) {
+    case "corroborated":
+      return `Sentinel-1 also flags this segment with the same sign over ${when} (${steps} cm).`;
+    case "contradicted":
+      return `Sentinel-1 flags this segment with the opposite sign over ${when} (${steps} cm): the two sensors disagree.`;
+    case "not_seen":
+      return `Sentinel-1 measured this segment over ${when} (${steps} cm) and did not flag it. The sensors do not yet agree at this scale.`;
+    case "no_coverage":
+      return "No usable Sentinel-1 pair covers this segment in these weeks.";
+    default:
+      return "Sentinel-1 was not checked for this alert.";
+  }
 }

@@ -7,7 +7,7 @@ import { ProfileChart } from "@/components/evidence/ProfileChart";
 import styles from "@/components/evidence/Evidence.module.css";
 import { CM_PER_FRINGE } from "@/lib/field";
 import { CORRIDORS, findCorridor } from "@/lib/corridors";
-import { largestSegments, pairStats, resultSentence } from "@/lib/evidence";
+import { largestSegments, pairStats, resultSentence, sentinel1Text } from "@/lib/evidence";
 import { limitations, status } from "@/lib/status";
 
 export function generateStaticParams() {
@@ -73,6 +73,7 @@ export default async function EvidenceSheet({ params }: { params: Promise<{ corr
                   {a.finding}. Total {a.total_los_cm.toFixed(2)} cm, {a.sign_meaning}, over pairs{" "}
                   {a.pairs.map((p) => `${p.reference} to ${p.secondary}`).join("; ")}.
                 </p>
+                <p>{sentinel1Text(a.sentinel1)}</p>
                 <dl className={styles.evidence}>
                   <dt>Granules</dt>
                   <dd>{a.evidence.granule_ids.join(", ")}</dd>
