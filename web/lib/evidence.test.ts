@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { EvidenceData } from "./evidence.ts";
-import { FINDING, largestSegments, pairStats, profileBars, resultSentence } from "./evidence.ts";
+import { FINDING, largestSegments, pairStats, profileBars, resultSentence, sentinel1Text } from "./evidence.ts";
 
 const base: EvidenceData = {
   corridor: "demo",
@@ -91,4 +91,28 @@ test("the result sentence for an alert uses the fixed wording and nothing strong
   const s = resultSentence(withAlert);
   assert.ok(s.includes(FINDING));
   assert.doesNotMatch(s, /unsafe|failure|danger|collapse/i);
+});
+
+const s1 = (status: string, pairs: { reference: string; secondary: string }[] = [], steps: number[] = []) => ({
+  status,
+  pairs,
+  steps_cm: steps,
+});
+const pair = [{ reference: "2026-11-12", secondary: "2026-11-24" }];
+
+test("Sentinel-1 wording follows the status and never overstates it", () => {
+  assert.match(sentinel1Text(s1("corroborated", pair, [-2.5])), /also flags .* same sign/);
+  assert.match(sentinel1Text(s1("contradicted", pair, [2.5])), /opposite sign.*disagree/);
+  assert.match(sentinel1Text(s1("not_seen", pair, [1.3])), /did not flag/);
+  assert.match(sentinel1Text(s1("no_coverage")), /No usable Sentinel-1 pair/);
+  assert.match(sentinel1Text(s1("not_checked")), /not checked/);
+  assert.match(sentinel1Text(undefined), /not checked/);
+  for (const status of ["corroborated", "contradicted", "not_seen", "no_coverage", "not_checked"]) {
+    assert.doesNotMatch(sentinel1Text(s1(status, pair, [1])), /confirm|prove|unsafe|failure/i);
+  }
+});
+
+test("the Sentinel-1 sentence quotes its pair dates and steps", () => {
+  const t = sentinel1Text(s1("not_seen", pair, [1.3]));
+  assert.ok(t.includes("2026-11-12 to 2026-11-24") && t.includes("1.3"));
 });
