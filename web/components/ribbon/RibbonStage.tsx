@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { type CorridorData, buildCurtains } from "@/lib/curtain";
 import { CM_PER_FRINGE } from "@/lib/field";
@@ -15,12 +15,35 @@ const UNITS_PER_CM = 0.9;
 const STEP = Math.PI / 12;
 const RADIANS_PER_PX = 0.008;
 
+/** True once the element is within `margin` of the viewport, and stays true. */
+function useNearViewport(margin = "400px") {
+  const ref = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || near) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNear(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: margin },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [near, margin]);
+  return [ref, near] as const;
+}
+
 export type NamedCorridor = { id: string; label: string; data: CorridorData; caveat?: string };
 
 export function RibbonStage({ corridors }: { corridors: NamedCorridor[] }) {
   const [index, setIndex] = useState(0);
   const [azimuth, setAzimuth] = useState(0.5);
   const drag = useRef<number | null>(null);
+  const [viewRef, near] = useNearViewport();
   const { id, label, data, caveat } = corridors[index];
 
   const built = useMemo(() => buildCurtains(data, { span: SPAN, unitsPerCm: UNITS_PER_CM }), [data]);
@@ -44,6 +67,7 @@ export function RibbonStage({ corridors }: { corridors: NamedCorridor[] }) {
       </div>
 
       <div
+        ref={viewRef}
         className={styles.view}
         onPointerDown={(e) => {
           drag.current = e.clientX;
@@ -62,7 +86,7 @@ export function RibbonStage({ corridors }: { corridors: NamedCorridor[] }) {
           drag.current = null;
         }}
       >
-        <RibbonCanvas measured={built.measured} unmeasured={built.unmeasured} azimuth={azimuth} span={SPAN} />
+        {near && <RibbonCanvas measured={built.measured} unmeasured={built.unmeasured} azimuth={azimuth} span={SPAN} />}
         <div className={styles.caption} aria-hidden="true">
           Curtain height = total line-of-sight motion per 500 m segment. Drawn about{" "}
           {Math.round(built.exaggeration).toLocaleString("en-IN")}× taller than map scale.
