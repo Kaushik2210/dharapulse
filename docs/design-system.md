@@ -79,3 +79,12 @@ JetBrains Mono (data). All self-hosted variable fonts via `@fontsource-variable`
 - Quality tier picked by a 1-second GPU micro-benchmark, with a manual toggle.
 - Mobile: lighter tier plus a MapLibre flat-map fallback.
 - JS for the shell page: under 120 kB gzipped before the 3D chunk loads.
+
+## Evidence sheet (print)
+
+`/evidence/<corridor>` is a light, A4 paper document, the one exception to the
+dark-only screen theme ([ADR 0003](decisions/0003-dark-only-theme.md)): ink on
+white, 12 mm margins, two pages. NISAR cyan and alert magenta are darkened for
+white paper (`#00758a`, `#c4005f`, both above 5:1) and keep their meaning. The
+profile is a static SVG at a single vertical scale, so nothing is exaggerated.
+Save it as PDF from the browser's print dialog; no PDF library is used.
