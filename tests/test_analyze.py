@@ -156,7 +156,8 @@ def _s1_field(sink_m: float) -> np.ndarray:
     xs = X0 + 80.0 * (np.arange(COLS) + 0.5)
     near = (np.abs(xs - 764_250.0) < 250.0)[None, :]
     band = (np.abs(Y0 - 80.0 * (np.arange(ROWS) + 0.5) - LINE_Y) < 200.0)[:, None]
-    return los + sink_m * (band & near)
+    out: np.ndarray = los + sink_m * (band & near)
+    return out
 
 
 def test_alert_without_sentinel1_data_says_not_checked(scene_tree: dict[str, Path]) -> None:

@@ -28,7 +28,10 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
 @pytest.fixture
 def asf_geojson() -> dict[str, Any]:
     """A real asf_search response (Bengaluru bbox, recorded 2026-12-08)."""
-    return json.loads((FIXTURES / "asf_nisar_gunw_bengaluru.geojson").read_text(encoding="utf-8"))
+    doc: dict[str, Any] = json.loads(
+        (FIXTURES / "asf_nisar_gunw_bengaluru.geojson").read_text(encoding="utf-8")
+    )
+    return doc
 
 
 @pytest.fixture
