@@ -73,10 +73,10 @@ One YAML file per corridor in [`corridors/`](corridors/), validated against
 
 - [x] Phase 0: repo, tooling, CI, verified data-source notes, web shell
 - [x] Phase 1: search, remote subset to COG, CLI, first corridor
-- [ ] Phase 2: phase to displacement, MintPy time series, HyP3 Sentinel-1 baseline
-- [ ] Phase 3: Overpass corridors, segment stats, consistency gate, evidence, backtests
-- [ ] Phase 4: FastAPI, then the 3D experience (WarpTerrain, FringeShader, ...)
-- [ ] Phase 5: PDF evidence sheet, accessible table view, performance pass, v0.1.0
+- [x] Phase 2: phase to displacement, time series (own chain of pairs; MintPy not pinned yet), HyP3 Sentinel-1 baseline
+- [ ] Phase 3: Overpass corridors, segment stats, consistency gate, evidence done; backtests wait for a cited known event (thresholds are placeholders)
+- [ ] Phase 4: FastAPI done (not yet run live under uvicorn); 3D fringe hero and ribbon done, terrain and the other effects not started
+- [ ] Phase 5: PDF evidence sheet and accessible table view done; performance pass in progress; v0.1.0 not tagged
 
 ## Docs
 
