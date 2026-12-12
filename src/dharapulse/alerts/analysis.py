@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Sequence
 from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
@@ -17,10 +18,19 @@ from typing import Any
 import numpy as np
 import rasterio
 from rasterio.warp import transform as warp
+from rasterio.windows import Window, from_bounds
 
+from dharapulse.alerts.corroborate import Corroboration, corroborate
 from dharapulse.alerts.gate import Alert, GateParams, find_alerts, flag_steps
+from dharapulse.process.pair import StableReferenceError
 from dharapulse.process.segments import segment_labels
-from dharapulse.process.series import PairArrays, SegmentSeries, segment_steps
+from dharapulse.process.series import (
+    LosPair,
+    PairArrays,
+    SegmentSeries,
+    los_segment_steps,
+    segment_steps,
+)
 from dharapulse.provenance import code_version
 
 FINDING = "anomalous displacement detected, needs expert review"
@@ -28,6 +38,8 @@ _SCENE = re.compile(
     r"GUNW_\d+_(?P<path>\d+)_[AD]_\d+_\d+_\d+_[A-Z]{2}_(?P<ref>\d{8})T\d+_\d+T?\d*_(?P<sec>\d{8})T"
 )
 _STREAM = re.compile(r"^NISAR_L2_(?P<stream>[A-Z]{2})_GUNW_")
+_S1_DATES = re.compile(r"_(?P<ref>\d{8})T\d{6}_(?P<sec>\d{8})T\d{6}_")
+S1_MARGIN_M = 3000.0
 LAYERS = ("unwrappedPhase", "ionospherePhaseScreen", "coherenceMagnitude", "connectedComponents")
 
 
@@ -106,9 +118,11 @@ def evidence(
     params: GateParams,
     segment_length_m: float,
     n_flagged: int,
+    corroborations: Sequence[Corroboration] | None = None,
 ) -> dict[str, Any]:
     out_alerts = []
-    for a in alerts:
+    for n, a in enumerate(alerts):
+        c = corroborations[n] if corroborations is not None else corroborate(a, None, params)
         rows = meta[a.first_pair : a.last_pair + 1]
         out_alerts.append(
             {
@@ -118,6 +132,11 @@ def evidence(
                 "sign_meaning": "away from the satellite" if a.sign < 0 else "toward the satellite",
                 "total_los_cm": round(a.total_cm, 2),
                 "finding": FINDING,
+                "sentinel1": {
+                    "status": c.status,
+                    "pairs": [{"reference": str(r), "secondary": str(s)} for r, s in c.pairs],
+                    "steps_cm": list(c.steps_cm),
+                },
                 "pairs": [{"reference": str(r), "secondary": str(s)} for r, s in a.pair_dates],
                 "evidence": {
                     "granule_ids": [r["granule_id"] for r in rows],
@@ -156,6 +175,69 @@ def evidence(
     }
 
 
+def load_s1_series(
+    root: Path,
+    geometry: Path,
+    segments: Sequence[int],
+    segment_length_m: float,
+    buffer_m: float,
+) -> tuple[SegmentSeries, list[str]]:
+    """Segment steps from HyP3 Sentinel-1 products (``*_los_disp.tif`` in metres).
+
+    Each product is cut to the corridor plus a margin and labelled on its own grid.
+    A product with no usable stable ground is skipped, not fatal: Sentinel-1 only
+    adds context to alerts the NISAR gate has already raised.
+    """
+    found = sorted(root.rglob("*_los_disp.tif"))
+    loaded: list[tuple[LosPair, Any]] = []
+    names: list[str] = []
+    for los_path in found:
+        stem = los_path.name.removesuffix("_los_disp.tif")
+        corr_path = los_path.with_name(f"{stem}_corr.tif")
+        dates = _S1_DATES.search(stem)
+        if dates is None or not corr_path.exists():
+            continue
+        with rasterio.open(los_path) as los, rasterio.open(corr_path) as coh:
+            line = line_in_crs(geometry, los.crs)
+            window = (
+                from_bounds(
+                    line[:, 0].min() - S1_MARGIN_M,
+                    line[:, 1].min() - S1_MARGIN_M,
+                    line[:, 0].max() + S1_MARGIN_M,
+                    line[:, 1].max() + S1_MARGIN_M,
+                    los.transform,
+                )
+                .round_offsets()
+                .round_lengths()
+                .intersection(Window(0, 0, los.width, los.height))
+            )
+            metres = los.read(1, window=window).astype("float64")
+            coherence = coh.read(1, window=window).astype("float64")
+            transform = los.window_transform(window)
+        labels = segment_labels(line, transform, metres.shape, segment_length_m, buffer_m)
+        cm = np.where((metres != 0) & np.isfinite(metres), metres * 100.0, np.nan)  # 0 is no data
+        pair = LosPair(
+            reference=datetime.strptime(dates.group("ref"), "%Y%m%d").date(),
+            secondary=datetime.strptime(dates.group("sec"), "%Y%m%d").date(),
+            los_cm=cm,
+            coherence=coherence,
+        )
+        loaded.append((pair, labels))
+        names.append(stem)
+    if not loaded:
+        raise AnalysisError(f"no Sentinel-1 products (*_los_disp.tif with *_corr.tif) under {root}")
+    usable: list[tuple[LosPair, Any]] = []
+    for item in loaded:
+        try:
+            los_segment_steps([item], segments)
+        except StableReferenceError:
+            continue
+        usable.append(item)
+    if not usable:
+        raise AnalysisError(f"no Sentinel-1 product under {root} has enough stable ground")
+    return los_segment_steps(usable, segments), sorted(names)
+
+
 def analyze(
     root: Path,
     geometry: Path,
@@ -164,6 +246,7 @@ def analyze(
     buffer_m: float,
     segment_length_m: float,
     params: GateParams,
+    s1_dir: Path | None = None,
 ) -> dict[str, Any]:
     pairs, meta, transform, crs, shape = load_pairs(root, track)
     labels = segment_labels(
@@ -172,4 +255,21 @@ def analyze(
     series = segment_steps(pairs, labels)
     alerts = find_alerts(series, params)
     n_flagged = int(np.count_nonzero(flag_steps(series, params)))
-    return evidence(corridor_id, track, series, meta, alerts, params, segment_length_m, n_flagged)
+    s1: SegmentSeries | None = None
+    products: list[str] = []
+    if s1_dir is not None:
+        s1, products = load_s1_series(s1_dir, geometry, series.segments, segment_length_m, buffer_m)
+    corroborations = [corroborate(a, s1, params) for a in alerts]
+    doc = evidence(
+        corridor_id,
+        track,
+        series,
+        meta,
+        alerts,
+        params,
+        segment_length_m,
+        n_flagged,
+        corroborations,
+    )
+    doc["sentinel1_products"] = products
+    return doc

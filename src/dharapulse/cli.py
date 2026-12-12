@@ -95,6 +95,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     a.add_argument("--geometry", type=Path, help="default: corridors/<id>.geojson")
     a.add_argument("--out", type=Path, help="default: data/alerts/<id>.json")
+    a.add_argument(
+        "--s1-dir",
+        type=Path,
+        help="folder with extracted HyP3 Sentinel-1 products; adds a corroboration to each alert",
+    )
     a.add_argument("--abs-floor-cm", type=float, default=GateParams.abs_floor_cm)
     a.add_argument("--z", type=float, default=GateParams.z)
     a.add_argument("--min-consecutive", type=int, default=GateParams.min_consecutive)
@@ -127,6 +132,7 @@ def _analyze(corridor: Any, args: argparse.Namespace) -> int:
             corridor.buffer_m,
             corridor.segment_length_m,
             params,
+            args.s1_dir,
         )
     except (AnalysisError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
