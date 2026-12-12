@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 
 import { type CorridorData, buildCurtains } from "@/lib/curtain";
@@ -14,13 +15,13 @@ const UNITS_PER_CM = 0.9;
 const STEP = Math.PI / 12;
 const RADIANS_PER_PX = 0.008;
 
-export type NamedCorridor = { label: string; data: CorridorData; caveat?: string };
+export type NamedCorridor = { id: string; label: string; data: CorridorData; caveat?: string };
 
 export function RibbonStage({ corridors }: { corridors: NamedCorridor[] }) {
   const [index, setIndex] = useState(0);
   const [azimuth, setAzimuth] = useState(0.5);
   const drag = useRef<number | null>(null);
-  const { label, data, caveat } = corridors[index];
+  const { id, label, data, caveat } = corridors[index];
 
   const built = useMemo(() => buildCurtains(data, { span: SPAN, unitsPerCm: UNITS_PER_CM }), [data]);
   const km = (data.segments.at(-1)?.along_track_m[1] ?? 0) / 1000;
@@ -88,6 +89,10 @@ export function RibbonStage({ corridors }: { corridors: NamedCorridor[] }) {
       </p>
 
       {caveat && <p className={styles.caveat}>{caveat}</p>}
+
+      <p className={styles.evidenceLink}>
+        <Link href={`/evidence/${id}`}>Open the evidence sheet to print or save as PDF</Link>
+      </p>
 
       <details className={styles.tableToggle}>
         <summary>Show the picture as a table</summary>

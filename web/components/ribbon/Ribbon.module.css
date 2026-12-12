@@ -16,6 +16,8 @@
 }
 .summary { color: var(--dp-ink-muted); max-width: 46rem; margin: 0; }
 .caveat { color: var(--dp-ink); max-width: 46rem; margin: 0; border-left: 2px solid var(--dp-accent); padding-left: 0.75rem; }
+.evidenceLink { margin: 0; }
+.evidenceLink a { min-height: 44px; display: inline-flex; align-items: center; color: var(--dp-accent); }
 .credit { color: var(--dp-ink-faint); font-size: 0.75rem; margin: 0; }
 .tableToggle summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
 .table { border-collapse: collapse; width: 100%; font-family: var(--font-mono, monospace); font-size: 0.8125rem; }

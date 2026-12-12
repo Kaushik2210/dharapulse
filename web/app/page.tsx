@@ -1,9 +1,7 @@
 import { FringeStage } from "@/components/fringe/FringeStage";
 import { PairTable } from "@/components/fringe/PairTable";
 import { RibbonStage } from "@/components/ribbon/RibbonStage";
-import konkan from "../public/data/konkan-railway-chiplun-ratnagiri.json";
-import purple from "../public/data/bengaluru-metro-purple-line.json";
-import type { CorridorData } from "@/lib/curtain";
+import { CORRIDORS } from "@/lib/corridors";
 import { CM_PER_FRINGE, WAVELENGTH_CM, paletteCssStops } from "@/lib/field";
 import { limitations, status } from "@/lib/status";
 import styles from "./page.module.css";
@@ -72,17 +70,7 @@ export default function Home() {
               <h2 id="real-title">Real measurements, segment by segment</h2>
             </header>
             <div className={styles.sectionBody}>
-              <RibbonStage
-                corridors={[
-                  {
-                    label: "Bengaluru Purple Line",
-                    data: purple as unknown as CorridorData,
-                    caveat:
-                      "The dip at the Challaghatta end is probably not ground movement. A second NISAR track (path 12, 25 October to 30 November 2026) measures only -0.1 to -0.3 cm there. Atmospheric delay is the likely cause, but that is not yet confirmed.",
-                  },
-                  { label: "Konkan Railway", data: konkan as unknown as CorridorData },
-                ]}
-              />
+              <RibbonStage corridors={CORRIDORS.map(({ id, label, data, caveat }) => ({ id, label, data, caveat }))} />
             </div>
           </section>
 
