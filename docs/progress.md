@@ -22,3 +22,4 @@ One line per working session.
 
 - 2026-12-10: web app deployed to https://dharapulse.vercel.app (manual deploy of `web/`; pushes do not redeploy it).
 - 2026-12-10: connected the GitHub repo to Vercel with `web` as the root directory, so pushes to main now deploy the site.
+- 2026-12-12: searched again: no new NISAR pairs over either corridor since 12-07 (Purple Line path 77 still ends 12-04). Fetched Konkan path 34, a second descending track (2 pairs, 2026-11-07 to 12-01, partial-frame granules): 205 of 205 segments measured, against 136 of 205 on path 106, 0 flagged, 0 alerts. Where both measure, the 24-day totals do not agree (correlation -0.23, rms difference 1.2 cm; one pair at 5 days offset reads -0.64 and -0.32), the same roughly 1 cm noise floor seen on the Purple Line. Largest 24-day total 2.2 cm on path 34 and 3.7 cm on path 106, so no single track's largest value is treated as motion. Not merged into the web view.
