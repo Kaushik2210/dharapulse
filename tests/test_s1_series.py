@@ -12,12 +12,14 @@ LABELS[8:12, 0:10] = 1
 LABELS[8:12, 10:20] = 2
 
 
-def _pair(los_cm: np.ndarray, ref: date = date(2026, 11, 2), coherence: float = 0.9) -> LosPair:
+def _pair(
+    los_cm: np.ndarray, ref: date = date(2026, 11, 2), coherence: np.ndarray | None = None
+) -> LosPair:
     return LosPair(
         reference=ref,
         secondary=date(ref.year, ref.month, ref.day + 12),
         los_cm=los_cm,
-        coherence=np.full(SHAPE, coherence),
+        coherence=np.full(SHAPE, 0.9) if coherence is None else coherence,
     )
 
 
@@ -41,8 +43,9 @@ def test_segments_missing_from_a_grid_stay_nan_and_aligned() -> None:
 
 
 def test_low_coherence_pixels_are_dropped() -> None:
-    s = los_segment_steps([(_pair(_field(), coherence=0.1), LABELS)], (1, 2))
-    assert np.isnan(s.step_cm).all()
+    coherence = np.where(LABELS == 1, 0.1, 0.9)
+    s = los_segment_steps([(_pair(_field(), coherence=coherence), LABELS)], (1, 2))
+    assert np.isnan(s.step_cm[0, 0]) and s.step_cm[0, 1] == 2.0
 
 
 def test_pairs_are_sorted_by_date() -> None:
