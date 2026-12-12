@@ -26,12 +26,16 @@ def main() -> None:
             "pair_dates": doc["pair_dates"],
             "thresholds": doc["thresholds"],
             "n_alerts": len(doc["alerts"]),
+            "n_flagged_segment_pairs": doc["n_flagged_segment_pairs"],
+            "alerts": doc["alerts"],
             "line": [[round(x, 6), round(y, 6)] for x, y in line],
             "segments": doc["segments"],
         }
         target = OUT / f"{result.stem}.json"
         target.write_text(json.dumps(bundle, separators=(",", ":")) + "\n", encoding="utf-8")
-        print(f"{target.name}: {len(bundle['segments'])} segments, {target.stat().st_size // 1024} kB")
+        print(
+            f"{target.name}: {len(bundle['segments'])} segments, {target.stat().st_size // 1024} kB"
+        )
 
 
 if __name__ == "__main__":
