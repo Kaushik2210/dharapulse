@@ -50,4 +50,12 @@ without all of these is a bug.
 
 ## Cross-check status (2026-12-09)
 
-The NISAR versus Sentinel-1 agreement rule is not implemented. A first single-pair comparison over the Purple Line showed no agreement at the 1 cm scale (see progress.md), so I will not rely on the two sensors agreeing about motion this small until they have been compared over a real event.
+## Sentinel-1 agreement (2026-12-12)
+
+An alert still comes from the NISAR gate alone. When `dharapulse analyze --s1-dir <folder of HyP3 products>` is given Sentinel-1 data, each alert also records what Sentinel-1 shows for the same segment in the same weeks:
+
+1. Sentinel-1 steps are built the same way as NISAR's (coherence at least 0.3, referenced to ground outside the buffer, median per 500 m segment) and judged with the same gate thresholds.
+2. A Sentinel-1 pair counts if at least half of it lies inside the alert's date window.
+3. The status is `corroborated` (a counted pair is flagged with the same sign), `contradicted` (any counted pair is flagged with the opposite sign), `not_seen` (measured, not flagged), `no_coverage` (no counted pair or the segment is unmeasured) or `not_checked` (no Sentinel-1 data was given).
+
+The rule never removes or downgrades an alert. It is evidence for the reviewer, shown on the evidence sheet. The first real comparison (Purple Line, one pair) found no agreement at the 1 cm scale, so a `not_seen` is expected for small signals and says little. I will not turn this into a gate until the two sensors have been compared over a real event.
