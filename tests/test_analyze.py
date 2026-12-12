@@ -139,3 +139,50 @@ def test_output_carries_per_segment_steps_for_the_ribbon(scene_tree: dict[str, P
     assert sunk["cumulative_cm"] == pytest.approx(-5.0, abs=0.6)  # two pairs of -2.5 cm
     assert sunk["segment"] == doc["alerts"][0]["segment"]
     assert doc["pair_dates"][0] == {"reference": "2026-10-29", "secondary": "2026-11-10"}
+
+
+def _make_s1(root: Path, ref: str, sec: str, los_m: np.ndarray) -> None:
+    d = root / "s1"
+    d.mkdir(exist_ok=True)
+    stem = f"S1AA_{ref}T003931_{sec}T003931_VVP012_INT80_G_weF_A628"
+    tags: dict[str, str] = {}
+    _write(d / f"{stem}_los_disp.tif", los_m.astype("f4"), tags)
+    _write(d / f"{stem}_corr.tif", np.full((ROWS, COLS), 0.8, "f4"), tags)
+
+
+def _s1_field(sink_m: float) -> np.ndarray:
+    rng = np.random.default_rng(9)
+    los = rng.normal(0.0, 0.001, (ROWS, COLS))
+    xs = X0 + 80.0 * (np.arange(COLS) + 0.5)
+    near = (np.abs(xs - 764_250.0) < 250.0)[None, :]
+    band = (np.abs(Y0 - 80.0 * (np.arange(ROWS) + 0.5) - LINE_Y) < 200.0)[:, None]
+    return los + sink_m * (band & near)
+
+
+def test_alert_without_sentinel1_data_says_not_checked(scene_tree: dict[str, Path]) -> None:
+    assert run(_argv(scene_tree)) == 0
+    doc: dict[str, Any] = json.loads(scene_tree["out"].read_text(encoding="utf-8"))
+    assert doc["alerts"][0]["sentinel1"] == {"status": "not_checked", "pairs": [], "steps_cm": []}
+
+
+def test_sentinel1_pair_that_sinks_too_corroborates_the_alert(
+    scene_tree: dict[str, Path], tmp_path: Path
+) -> None:
+    _make_s1(tmp_path, "20261112", "20261124", _s1_field(-0.025))
+    assert run(_argv(scene_tree, "--s1-dir", str(tmp_path / "s1"))) == 0
+    doc: dict[str, Any] = json.loads(scene_tree["out"].read_text(encoding="utf-8"))
+    (alert,) = doc["alerts"]  # the NISAR gate still decides whether there is an alert
+    s1 = alert["sentinel1"]
+    assert s1["status"] == "corroborated"
+    assert s1["pairs"] == [{"reference": "2026-11-12", "secondary": "2026-11-24"}]
+    assert s1["steps_cm"][0] == pytest.approx(-2.5, abs=0.5)
+
+
+def test_quiet_sentinel1_pair_is_reported_but_does_not_remove_the_alert(
+    scene_tree: dict[str, Path], tmp_path: Path
+) -> None:
+    _make_s1(tmp_path, "20261112", "20261124", _s1_field(0.0))
+    assert run(_argv(scene_tree, "--s1-dir", str(tmp_path / "s1"))) == 0
+    doc: dict[str, Any] = json.loads(scene_tree["out"].read_text(encoding="utf-8"))
+    assert len(doc["alerts"]) == 1
+    assert doc["alerts"][0]["sentinel1"]["status"] == "not_seen"
