@@ -116,6 +116,8 @@ export function RibbonStage({ corridors }: { corridors: NamedCorridor[] }) {
 
       <p className={styles.evidenceLink}>
         <Link href={`/evidence/${id}`}>Open the evidence sheet to print or save as PDF</Link>
+        {" · "}
+        <Link href="/map">Open the corridor map</Link>
       </p>
 
       <details className={styles.tableToggle}>
