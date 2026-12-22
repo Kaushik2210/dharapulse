@@ -44,8 +44,8 @@ Working:
 - Web: 3D views, a corridor map with analytics, a feed of the newest scenes in the ASF archive, and a printable evidence sheet.
 - Read-only HTTP API.
 
-Not done: a backtest against a cited known event, tropospheric correction,
-MintPy time series and a tagged release.
+Not done: a backtest against a cited known event, tropospheric correction
+and MintPy time series.
 
 ## Limitations you should know
 
@@ -84,7 +84,7 @@ One YAML file per corridor in [`corridors/`](corridors/), validated against
 - [x] Phase 2: phase to displacement, time series (own chain of pairs; MintPy not pinned yet), HyP3 Sentinel-1 baseline
 - [ ] Phase 3: Overpass corridors, segment stats, consistency gate, evidence done; backtests wait for a cited known event (thresholds are placeholders)
 - [ ] Phase 4: FastAPI done and run live under uvicorn; 3D fringe hero, ribbon and terrain view done, the other effects not started
-- [ ] Phase 5: PDF evidence sheet and accessible table view done; performance pass in progress; v0.1.0 not tagged
+- [ ] Phase 5: PDF evidence sheet and accessible table view done; performance pass in progress; v0.1.0 released
 
 ## Docs
 

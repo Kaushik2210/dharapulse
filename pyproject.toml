@@ -1,6 +1,6 @@
 [project]
 name = "dharapulse"
-version = "0.0.1"
+version = "0.1.0"
 description = "Corridor-aware ground-motion alerts for Indian rail, metro, highway and dam corridors from NISAR and Sentinel-1 InSAR."
 readme = "README.md"
 license = "Apache-2.0"
