@@ -8,6 +8,7 @@ import type { CorridorEntry } from "@/lib/corridors";
 import { analytics } from "@/lib/mapdata";
 import type { Summary } from "@/lib/observations";
 import styles from "./Map.module.css";
+import { TerrainView } from "./TerrainView";
 
 const CorridorMap = dynamic(() => import("./CorridorMap"), { ssr: false });
 
@@ -134,6 +135,7 @@ export function MapExplorer({ corridors }: { corridors: CorridorEntry[] }) {
           </section>
         </aside>
       </div>
+      <TerrainView key={entry.id} id={entry.id} data={entry.data} />
     </>
   );
 }
