@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { FringeStage } from "@/components/fringe/FringeStage";
 import { PairTable } from "@/components/fringe/PairTable";
 import { RibbonStage } from "@/components/ribbon/RibbonStage";
@@ -6,6 +8,7 @@ import { CM_PER_FRINGE, WAVELENGTH_CM, paletteCssStops } from "@/lib/field";
 import { limitations, status } from "@/lib/status";
 import styles from "./page.module.css";
 
+const REPO = "https://github.com/Kaushik2210/dharapulse";
 const cmPerFringe = CM_PER_FRINGE.toFixed(1);
 
 export default function Home() {
@@ -14,6 +17,10 @@ export default function Home() {
       <header className={styles.topbar}>
         <span className={styles.wordmark}>DharaPulse</span>
         <span className={styles.phase}>{status.phase}</span>
+        <nav className={styles.nav} aria-label="Main">
+          <Link href="/map">Map</Link>
+          <a href={REPO}>GitHub</a>
+        </nav>
       </header>
 
       <main id="main">
@@ -32,15 +39,59 @@ export default function Home() {
             of moving ground.
           </h1>
           <p className={styles.lede}>
-            DharaPulse watches rail, metro, highway and dam corridors with NASA-ISRO NISAR L-band
-            radar and raises an alert only when consecutive 12-day pairs agree. Scroll to watch motion build up. Hover to read it.
+            DharaPulse watches Indian rail, metro, highway and dam corridors with NASA-ISRO NISAR radar, and
+            raises an alert only when consecutive 12-day pairs agree.
+          </p>
+          <p className={styles.actions}>
+            <Link className={styles.primary} href="/map">
+              Open the real map
+            </Link>
+            <a className={styles.secondary} href="#found-title">
+              What I found
+            </a>
           </p>
         </FringeStage>
 
         <div className={styles.sections}>
-          <section className={styles.section} aria-labelledby="read-title">
+          <section className={styles.section} aria-labelledby="found-title">
             <header className={styles.sectionHead}>
               <span className={styles.index} aria-hidden="true">01</span>
+              <h2 id="found-title">What I found so far</h2>
+            </header>
+            <div className={styles.sectionBody}>
+              <ol className={styles.findings}>
+                <li>
+                  <strong>A 3.8 cm dip showed up at one end of the Purple Line.</strong> Three NISAR pairs on
+                  one track moved the same way near Challaghatta.
+                </li>
+                <li>
+                  <strong>Then I checked it, and it faded.</strong> A second track reads +0.3 to +0.5 cm there,
+                  and a fourth pair pulled the first track back to between -1.5 and -2.4 cm. Atmosphere is my
+                  likely explanation, not yet confirmed.
+                </li>
+                <li>
+                  <strong>Two satellites did not agree.</strong> Over 88 segments, NISAR and one Sentinel-1 pair
+                  have a correlation of -0.43. At about 1 cm, noise can do that.
+                </li>
+                <li>
+                  <strong>So there are no alerts.</strong> Nothing passed the consistency gate, and the
+                  thresholds still need a backtest.
+                </li>
+              </ol>
+              <p className={styles.actions}>
+                <Link className={styles.primary} href="/map">
+                  See it on the map
+                </Link>
+                <Link className={styles.secondary} href="/evidence/bengaluru-metro-purple-line">
+                  Evidence sheet
+                </Link>
+              </p>
+            </div>
+          </section>
+
+          <section className={styles.section} aria-labelledby="read-title">
+            <header className={styles.sectionHead}>
+              <span className={styles.index} aria-hidden="true">02</span>
               <h2 id="read-title">How to read a fringe</h2>
             </header>
             <div className={styles.sectionBody}>
@@ -66,7 +117,7 @@ export default function Home() {
 
           <section className={styles.section} aria-labelledby="real-title">
             <header className={styles.sectionHead}>
-              <span className={styles.index} aria-hidden="true">02</span>
+              <span className={styles.index} aria-hidden="true">03</span>
               <h2 id="real-title">Real measurements, segment by segment</h2>
             </header>
             <div className={styles.sectionBody}>
@@ -76,7 +127,7 @@ export default function Home() {
 
           <section className={styles.section} aria-labelledby="status-title">
             <header className={styles.sectionHead}>
-              <span className={styles.index} aria-hidden="true">03</span>
+              <span className={styles.index} aria-hidden="true">04</span>
               <h2 id="status-title">Where the project is</h2>
             </header>
             <div className={styles.sectionBody}>
@@ -108,7 +159,7 @@ export default function Home() {
 
           <section className={styles.section} aria-labelledby="limits-title">
             <header className={styles.sectionHead}>
-              <span className={styles.index} aria-hidden="true">04</span>
+              <span className={styles.index} aria-hidden="true">05</span>
               <h2 id="limits-title">What this can and cannot tell you</h2>
             </header>
             <div className={styles.sectionBody}>
@@ -129,6 +180,9 @@ export default function Home() {
         </p>
         <span>Apache-2.0 · open data from NASA, ISRO, ESA and OpenStreetMap contributors</span>
         <span>Figures as of {status.asOf}</span>
+        <a className={styles.footerLink} href={REPO}>
+          Source on GitHub
+        </a>
       </footer>
     </>
   );

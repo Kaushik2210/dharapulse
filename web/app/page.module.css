@@ -22,6 +22,55 @@
   font-size: var(--dp-text-sm);
 }
 
+.nav {
+  display: flex;
+  gap: var(--dp-space-2);
+}
+.nav a,
+.footerLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--dp-space-3);
+  color: var(--dp-ink);
+  font-size: var(--dp-text-sm);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dp-space-3);
+  margin: var(--dp-space-4) 0 0;
+}
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--dp-space-4);
+  border: 1px solid var(--dp-line-strong);
+  color: var(--dp-ink);
+  font-size: var(--dp-text-sm);
+  text-decoration: none;
+}
+.primary {
+  background: var(--dp-accent);
+  border-color: var(--dp-accent);
+  color: var(--dp-on-accent);
+  font-weight: 700;
+}
+.findings {
+  display: grid;
+  gap: var(--dp-space-4);
+  margin: 0;
+  padding-left: var(--dp-space-6);
+  list-style: decimal;
+  max-width: 44rem;
+  color: var(--dp-ink-muted);
+}
+.findings strong {
+  color: var(--dp-ink);
+}
+
 /* Hero copy (rendered inside the fringe stage) */
 .kicker {
   margin: 0 0 var(--dp-space-3);
