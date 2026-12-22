@@ -1,8 +1,8 @@
 # DharaPulse
 
 [![ci](https://github.com/Kaushik2210/dharapulse/actions/workflows/ci.yml/badge.svg)](https://github.com/Kaushik2210/dharapulse/actions/workflows/ci.yml)
-![status](https://img.shields.io/badge/status-phase%201%20of%205-d4ff00)
-![alerts](https://img.shields.io/badge/alerts-not%20yet%20produced-ff2e88)
+![status](https://img.shields.io/badge/status-early%20results-d4ff00)
+![alerts](https://img.shields.io/badge/alerts-0%2C%20thresholds%20unvalidated-ff2e88)
 ![licence](https://img.shields.io/badge/licence-Apache--2.0-f2f2ec)
 
 Open, corridor-aware ground-motion alerts for Indian rail, metro, highway
@@ -28,17 +28,24 @@ one-page PDF evidence sheet per corridor segment.
 
 ## Status, honestly
 
-Working today:
+**Live site:** [dharapulse.vercel.app](https://dharapulse.vercel.app) ·
+[corridor map](https://dharapulse.vercel.app/map)
 
-- `dharapulse search --corridor <id>` lists validated NISAR GUNW pairs over a corridor (live ASF catalogue, no login).
-- `dharapulse fetch --corridor <id>` subsets the needed layers of remote granules into tagged COGs (needs Earthdata Login; tested on synthetic files, **not yet on a real granule**).
-- `dharapulse geometry --corridor <id>` saves the corridor centreline and stops from OpenStreetMap as GeoJSON (ODbL, attribution kept in the file).
-- `dharapulse analyze --corridor <id> --track <path>` runs the consistency gate on the fetched pairs of one track and writes alerts with their evidence (granule ids, stream, product version, thresholds, code version, COG paths) as JSON.
-- `dharapulse baseline --corridor <id>` matches Sentinel-1 pairs to the NISAR pair dates and, with `--submit`, queues HyP3 InSAR jobs (dry run by default; submitting needs Earthdata Login and spends HyP3 credits).
-- One corridor: Bengaluru Namma Metro Purple Line.
-- Web shell with the design tokens.
+As of 22 December 2026: two corridors (Bengaluru Namma Metro Purple Line and
+Konkan Railway, Chiplun to Ratnagiri), 13 NISAR pairs on four tracks, **0
+alerts**. The thresholds are placeholders and nothing has been checked
+against a known ground-motion event, so read these as early results.
 
-Not built yet: time series, Sentinel-1 baseline, alerts, API, 3D views, PDF.
+Working:
+
+- Search and fetch: corridor-window subsets of real NISAR GUNW granules as tagged COGs (needs Earthdata Login).
+- Analysis: per-500 m segment displacement, the consistency gate, and evidence (granule ids, versions, thresholds, code version) on every alert.
+- Sentinel-1 comparison through HyP3, reported beside an alert. It never removes one.
+- Web: 3D views, a corridor map with analytics, a feed of the newest scenes in the ASF archive, and a printable evidence sheet.
+- Read-only HTTP API.
+
+Not done: a backtest against a cited known event, tropospheric correction,
+MintPy time series, terrain views and a tagged release.
 
 ## Limitations you should know
 
@@ -55,6 +62,7 @@ uv sync
 uv run dharapulse search --corridor bengaluru-metro-purple-line
 uv run dharapulse fetch --corridor bengaluru-metro-purple-line --dry-run
 uv run dharapulse geometry --corridor bengaluru-metro-purple-line
+uv run dharapulse analyze --corridor bengaluru-metro-purple-line --track 77
 uv run dharapulse baseline --corridor bengaluru-metro-purple-line
 uv run pytest
 ```
@@ -75,7 +83,7 @@ One YAML file per corridor in [`corridors/`](corridors/), validated against
 - [x] Phase 1: search, remote subset to COG, CLI, first corridor
 - [x] Phase 2: phase to displacement, time series (own chain of pairs; MintPy not pinned yet), HyP3 Sentinel-1 baseline
 - [ ] Phase 3: Overpass corridors, segment stats, consistency gate, evidence done; backtests wait for a cited known event (thresholds are placeholders)
-- [ ] Phase 4: FastAPI done (not yet run live under uvicorn); 3D fringe hero and ribbon done, terrain and the other effects not started
+- [ ] Phase 4: FastAPI done and run live under uvicorn; 3D fringe hero and ribbon done, terrain and the other effects not started
 - [ ] Phase 5: PDF evidence sheet and accessible table view done; performance pass in progress; v0.1.0 not tagged
 
 ## Docs
