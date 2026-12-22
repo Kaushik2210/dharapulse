@@ -70,8 +70,16 @@ def load_pairs(
     for d in scenes:
         files = {n: d / f"{d.name}__{n}.tif" for n in LAYERS}
         arrays = {n: _read(f) for n, f in files.items()}
-        phase, transform, tags, crs = arrays["unwrappedPhase"]
-        shape = phase.shape
+        phase, grid_transform, tags, grid_crs = arrays["unwrappedPhase"]
+        if transform is not None and (grid_transform, grid_crs, phase.shape) != (
+            transform,
+            crs,
+            shape,
+        ):
+            raise AnalysisError(
+                f"track {track} holds pairs on different grids (more than one frame?): {d.name}"
+            )
+        transform, crs, shape = grid_transform, grid_crs, phase.shape
         m = _SCENE.search(d.name)
         assert m is not None
         ref = datetime.strptime(m.group("ref"), "%Y%m%d").date()
