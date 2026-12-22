@@ -5,6 +5,8 @@ import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://dharapulse.vercel.app"),
+  twitter: { card: "summary_large_image" },
   title: "DharaPulse — ground-motion alerts for Indian corridors",
   description:
     "Open, corridor-aware ground-motion alerts for Indian rail, metro, highway and dam corridors from NISAR L-band and Sentinel-1 InSAR.",
