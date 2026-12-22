@@ -167,3 +167,10 @@ ground above a tunnel carries no information about it anyway.
 including the [Product Format Document v1.2.1](https://bhoonidhi.nrsc.gov.in/NISAR/NISAR_Data_Product_Format_Document_V1.2.1_digisigned.pdf).
 I have not checked whether it serves GUNW granules by API, so there is no
 adapter. Registration is at the Bhoonidhi portal if we add one later.
+
+## Copernicus DEM GLO-30 (terrain view only)
+
+Public bucket `copernicus-dem-30m` on AWS, no login. One-degree tiles named by
+their south-west corner. `scripts/export_terrain.py` reads only the corridor
+window and writes a coarse grid to `web/public/data/`. It is used for drawing,
+never for the displacement analysis.

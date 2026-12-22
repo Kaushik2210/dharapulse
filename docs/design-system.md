@@ -34,7 +34,7 @@ JetBrains Mono (data). All self-hosted variable fonts via `@fontsource-variable`
 
 | # | Component | Phase | Status |
 |---|---|---|---|
-| 1 | `WarpTerrain` | 4 | not started |
+| 1 | `WarpTerrain` | 4 | first version done on `/map`: Copernicus elevation as a static low-poly mesh, corridor draped on it; no warp animation |
 | 2 | `FringeShader` | 4 | synthetic hero done (`components/fringe/`); real COG input pending |
 | 3 | `AlertGlitch` | 4 | not started |
 | 4 | `CorridorRibbon` | 4 | first version done: real segment results as curtains, both corridors, table view; corridor map terrain still to come |

@@ -45,7 +45,7 @@ Working:
 - Read-only HTTP API.
 
 Not done: a backtest against a cited known event, tropospheric correction,
-MintPy time series, terrain views and a tagged release.
+MintPy time series and a tagged release.
 
 ## Limitations you should know
 
@@ -83,7 +83,7 @@ One YAML file per corridor in [`corridors/`](corridors/), validated against
 - [x] Phase 1: search, remote subset to COG, CLI, first corridor
 - [x] Phase 2: phase to displacement, time series (own chain of pairs; MintPy not pinned yet), HyP3 Sentinel-1 baseline
 - [ ] Phase 3: Overpass corridors, segment stats, consistency gate, evidence done; backtests wait for a cited known event (thresholds are placeholders)
-- [ ] Phase 4: FastAPI done and run live under uvicorn; 3D fringe hero and ribbon done, terrain and the other effects not started
+- [ ] Phase 4: FastAPI done and run live under uvicorn; 3D fringe hero, ribbon and terrain view done, the other effects not started
 - [ ] Phase 5: PDF evidence sheet and accessible table view done; performance pass in progress; v0.1.0 not tagged
 
 ## Docs
@@ -98,7 +98,9 @@ One YAML file per corridor in [`corridors/`](corridors/), validated against
 ## Licence
 
 Apache-2.0. Data: NASA/JPL and ISRO (NISAR), ESA Copernicus (Sentinel-1),
-© OpenStreetMap contributors (ODbL).
+© OpenStreetMap contributors (ODbL). Elevation: Copernicus DEM GLO-30 © DLR e.V.
+2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under
+COPERNICUS by the European Union and ESA.
 
 ## API
 
