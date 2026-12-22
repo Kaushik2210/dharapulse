@@ -187,3 +187,15 @@ def test_quiet_sentinel1_pair_is_reported_but_does_not_remove_the_alert(
     doc: dict[str, Any] = json.loads(scene_tree["out"].read_text(encoding="utf-8"))
     assert len(doc["alerts"]) == 1
     assert doc["alerts"][0]["sentinel1"]["status"] == "not_seen"
+
+
+def test_pairs_on_different_grids_are_refused(
+    scene_tree: dict[str, Path], capsys: pytest.CaptureFixture[str]
+) -> None:
+    # Two frames of one path sit on different grids; summing them pixel for pixel would lie.
+    last = sorted((scene_tree["data"] / "bengaluru-metro-purple-line").iterdir())[-1]
+    for tif in last.glob("*.tif"):
+        with rasterio.open(tif, "r+") as ds:
+            ds.transform = from_origin(X0 + 800.0, Y0, 80.0, 80.0)
+    assert run(_argv(scene_tree)) == 5
+    assert "different grids" in capsys.readouterr().err
