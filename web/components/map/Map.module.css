@@ -27,3 +27,8 @@
 .turn { display: flex; align-items: center; gap: 0.75rem; min-height: 44px; font-size: 0.85rem; color: var(--dp-ink-muted); }
 .turn input { flex: 1; min-height: 44px; accent-color: var(--dp-accent); }
 .turn input:focus-visible { outline: 2px solid var(--dp-accent); outline-offset: 2px; }
+.bars { margin: 0 0 0.75rem; }
+.bars figcaption { font-size: 0.8rem; color: var(--dp-ink-muted); margin-bottom: 0.25rem; }
+.bars svg { display: block; width: 100%; height: 110px; background: var(--dp-bg-raised); border: 1px solid var(--dp-line); }
+.note summary { min-height: 44px; line-height: 44px; cursor: pointer; }
+.note summary:focus-visible { outline: 2px solid var(--dp-accent); outline-offset: 2px; }

@@ -8,6 +8,7 @@ import type { CorridorEntry } from "@/lib/corridors";
 import { analytics } from "@/lib/mapdata";
 import type { Summary } from "@/lib/observations";
 import styles from "./Map.module.css";
+import { SplitCompare } from "./SplitCompare";
 import { TerrainView } from "./TerrainView";
 
 const CorridorMap = dynamic(() => import("./CorridorMap"), { ssr: false });
@@ -135,6 +136,7 @@ export function MapExplorer({ corridors }: { corridors: CorridorEntry[] }) {
           </section>
         </aside>
       </div>
+      <SplitCompare key={`compare-${entry.id}`} id={entry.id} data={entry.data} />
       <TerrainView key={entry.id} id={entry.id} data={entry.data} />
     </>
   );
