@@ -3,11 +3,11 @@
  * counts come from the `dharapulse analyze` runs as of the date in `asOf`.
  */
 export const status = {
-  asOf: "2026-12-10",
+  asOf: "2026-12-22",
   phase: "Early results, not yet validated",
   corridors: 2,
-  tracksUsed: 3,
-  pairsAnalysed: 9,
+  tracksUsed: 4,
+  pairsAnalysed: 13,
   alerts: 0,
 } as const;
 
