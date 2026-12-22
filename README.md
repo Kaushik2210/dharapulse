@@ -22,7 +22,7 @@ one-page PDF evidence sheet per corridor segment.
 
 - **Corridor-aware**: displacement is evaluated per OSM segment, not per pixel.
 - **Consistency gate**: one noisy pair never alerts on its own.
-- **NISAR vs Sentinel-1** side by side for every corridor.
+- **NISAR vs Sentinel-1** side by side, where a Sentinel-1 pair has been processed (so far one, on the Purple Line).
 - **Evidence-carrying**: every alert names its granules, processing
   version, thresholds and code version.
 

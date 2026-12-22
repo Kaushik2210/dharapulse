@@ -42,7 +42,7 @@ JetBrains Mono (data). All self-hosted variable fonts via `@fontsource-variable`
 | 6 | `PointCloudRain` | 4 | not started |
 | 7 | `ScrollTimeline` | 4 | scroll scrub through three pair dates done; full timeline pending |
 | 8 | `GlitchType` + marquee | 4 | dropped: noise next to the fringe |
-| 9 | `SplitCompare` | 4 | not started |
+| 9 | `SplitCompare` | 4 | first version done on `/map`: stacked per-segment bars for the one Sentinel-1 pair (Purple Line); no drag divider |
 | 10 | `TerminalDrawer` | 4 | not started |
 
 ## Page grammar (fringe pass)
